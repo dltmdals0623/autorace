@@ -36,8 +36,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
-        self.direction_subscriber = self.create_lifecycle_subscription(String, '/direction', self.check_direction self.qos_profile)                                  #추적할 라인 방향 구독
-        self.line_motor_subscriber = self.create_lifecycle_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)                          #라인트레이싱 상태 구독
+        self.direction_subscriber = self.create_lifecycle_subscription(String, '/direction', self.check_direction, self.qos_profile)         #추적할 라인 방향 구독
+        self.line_motor_subscriber = self.create_lifecycle_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
         self.cmd_vel_publisher = self.create_lifecycle_publisher(TwistStamped, '/cmd_vel', self.qos_profile)                                #모터 제어 발행
         
         self.cv_bridge = CvBridge()
