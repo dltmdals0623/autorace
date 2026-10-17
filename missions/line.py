@@ -51,8 +51,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_activate(self, state: State):    #노드 활성화단계 전환
         self.get_logger().info('Activating...')
         self.activate = True
-        self.direction_subscriber.on_activate(state)
-        self.line_motor_subscriber.on_activate(state)
         self.cmd_vel_publisher.on_activate(state)
         
         self.get_logger().info('Activating Complete')
@@ -61,8 +59,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_deactivate(self, state: State):  #노드 비활성화단계 전환
         self.get_logger().info('Deactivating...')
         self.activate = False
-        self.direction_subscriber.on_deactivate(state)
-        self.line_motor_subscriber.on_deactivate(state)
         self.cmd_vel_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
         
@@ -71,8 +67,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
     def on_cleanup(self, state: State):     #노드 초기화단계 전환
         self.get_logger().info('CleanUp...')
-        self.destroy_publisher(self.direction_subscriber)
-        self.destroy_publisher(self.line_motor_subscriber)
         self.destroy_publisher(self.cmd_vel_publisher)
         
         self.get_logger().info('CleanUp Complete')
@@ -81,8 +75,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_shutdown(self, state: State):    #노드 종료단계 전환
         self.get_logger().info('Shutdowning...')
         self.activate = False
-        self.destroy_publisher(self.direction_subscriber)
-        self.destroy_publisher(self.line_motor_subscriber)
         self.destroy_publisher(self.cmd_vel_publisher)
         
         cv2.destroyAllWindows()
