@@ -55,4 +55,3 @@ CATKIN_IGNORE
 !/missions
 !/core
 !gitignore
-!LICENSE
