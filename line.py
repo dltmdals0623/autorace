@@ -1,0 +1,162 @@
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile
+from rclpy.lifecycle import LifecycleNode
+from rclpy.lifecycle import State, TransitionCallbackReturn
+from std_msgs.msg import String
+from sensor_msgs.msg import CompressedImage
+from cv_bridge import CvBridge
+from geometry_msgs.msg import TwistStamped
+
+import tracker as tr
+import numpy as np
+import cv2
+import math
+
+
+Y_MIN = np.array([  15, 50, 40])
+Y_MAX = np.array([  60, 180, 204])
+
+W_MIN = np.array([  25, 130, 164])
+W_MAX = np.array([  25, 130, 164])
+
+LIMIT_U = 0.5
+
+
+class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
+    def __init__(self):             #노드 초기화
+        super().__init__('parking')
+        self.get_logger().info('Lifecycle node created.')
+        self.activate = False 
+        
+    def on_configure(self, state: State):   #노드 세팅단계 전환
+        self.get_logger().info('Configuring...')
+        self.qos_profile = QoSProfile(depth=10) #통신 버퍼 크기 10
+
+        twist_stamped = TwistStamped()
+
+        self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
+        self.get_logger().info("real node mode")
+        self.direction_subscriber = self.create_lifecycle_subscription(String, '/direction', self.check_direction self.qos_profile)                                  #추적할 라인 방향 구독
+        self.line_motor_subscriber = self.create_lifecycle_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)                          #라인트레이싱 상태 구독
+        self.cmd_vel_publisher = self.create_lifecycle_publisher(TwistStamped, '/cmd_vel', self.qos_profile)                                #모터 제어 발행
+        
+        self.cv_bridge = CvBridge()
+        self.direction = 'both'
+        self.line = 'stop'
+        
+        self.get_logger().info('Configuring Complete')
+        return TransitionCallbackReturn.SUCCESS         #상태 전환 성공 반환
+
+    def on_activate(self, state: State):    #노드 활성화단계 전환
+        self.get_logger().info('Activating...')
+        self.activate = True
+        self.direction_subscriber.on_activate(state)
+        self.line_motor_subscriber.on_activate(state)
+        self.cmd_vel_publisher.on_activate(state)
+        
+        self.get_logger().info('Activating Complete')
+        return super().on_activate(state)
+
+    def on_deactivate(self, state: State):  #노드 비활성화단계 전환
+        self.get_logger().info('Deactivating...')
+        self.activate = False
+        self.direction_subscriber.on_deactivate(state)
+        self.line_motor_subscriber.on_deactivate(state)
+        self.cmd_vel_publisher.on_deactivate(state)
+        cv2.destroyAllWindows()
+        
+        self.get_logger().info('Deactivating Complete')
+        return super().on_deactivate(state)
+        
+    def on_cleanup(self, state: State):     #노드 초기화단계 전환
+        self.get_logger().info('CleanUp...')
+        self.destroy_publisher(self.direction_subscriber)
+        self.destroy_publisher(self.line_motor_subscriber)
+        self.destroy_publisher(self.cmd_vel_publisher)
+        
+        self.get_logger().info('CleanUp Complete')
+        return super().on_cleanup(state)
+    
+    def on_shutdown(self, state: State):    #노드 종료단계 전환
+        self.get_logger().info('Shutdowning...')
+        self.activate = False
+        self.destroy_publisher(self.direction_subscriber)
+        self.destroy_publisher(self.line_motor_subscriber)
+        self.destroy_publisher(self.cmd_vel_publisher)
+        
+        cv2.destroyAllWindows()
+        self.get_logger().info('Shutdowning Complete')
+        return super().on_shutdown(state)
+
+    def img_callback(self, img):
+        if self.activate == True and self.line == 'play':
+            try:
+                src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
+                cam_h, cam_w = src.shape[:2]
+                dst = cv2.GaussianBlur(src,(0,0),2)
+                hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
+                hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
+
+                lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
+                lineR = cv2.inRange(hsv, W_MIN, W_MAX)
+                contL = tr.extract_contours(lineL,1000)
+                contR = tr.extract_contours(lineR,1000)
+
+                hullL,hullR = None,None
+                if contL: hullL = cv2.convexHull(contL[0])
+                if contR: hullR = cv2.convexHull(contR[0])
+
+                if self.direction == 'left':
+                    if hullL is None: center=[-1,-1]
+                    else: center = tr.cal_contour_moment_point(hullL)[0] +160
+                else:
+                    if hullR is None: center=[-1,-1]
+                    else: center = tr.cal_contour_moment_point(hullR)[0] -160
+                print(center)
+
+                self.drive(center)
+
+                cv2.line(dst, (160, int(cam_h*LIMIT_U)), (160, cam_h), (  0,255,255),3)
+                cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
+                cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
+
+            except CvBridgeError as e:
+                self.get_logger().error(e)
+
+    def drive(self, center):
+        try:
+            offset = (320-center)/200
+            self.twist_stamped.twist.angular.z = min(max(offset,-2),2)
+            self.twist_stamped.twist.linear.x = 0.18-(offset/10)
+            self.cmd_vel_publisher.publish(self.twist_stamped)
+            self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
+        except Exception as e:
+            self.get_logger().error(e)
+        finally:
+            self.twist_stamped.twist.angular.z = 0.0
+            self.twist_stamped.twist.linear.x = 0.0
+            self.cmd_vel_publisher.publish(self.twist_stamped)
+
+    def check_direction(self, msg):
+        self.direction = msg
+
+    def check_line(self, msg):
+            self.line = msg
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = LineTracing()
+    try:
+        rclpy.spin(node)
+    except Exception as e:
+        if e == KeyboardInterrupt:
+            node.get_logger().info('Keyboard Interrupt (SIGINT)')
+        else:
+            node.get_logger().error(e)
+    finally:
+        node.destroy_node()
+
+if __name__ == "__main__":
+    main()

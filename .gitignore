@@ -49,3 +49,11 @@ qtcreator-*
 
 # Catkin custom files
 CATKIN_IGNORE
+
+line_detect.py
+MLH.py
+parking.py
+teleop_keyboard.py
+.vscode
+
+*__pycache__*
