@@ -7,8 +7,7 @@ from std_msgs.msg import String
 from sensor_msgs.msg import CompressedImage
 from cv_bridge import CvBridge
 from geometry_msgs.msg import TwistStamped
-
-import tracker as tr
+import missions.tracker as tr
 import numpy as np
 import cv2
 import math
@@ -25,7 +24,7 @@ LIMIT_U = 0.5
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
-        super().__init__('parking')
+        super().__init__('parking')c
         self.get_logger().info('Lifecycle node created.')
         self.activate = False 
         
