@@ -7,7 +7,7 @@ from std_msgs.msg import String
 from sensor_msgs.msg import CompressedImage
 from cv_bridge import CvBridge
 from geometry_msgs.msg import TwistStamped
-import missions.tracker as tr
+import tracker as tr
 import numpy as np
 import cv2
 import math
