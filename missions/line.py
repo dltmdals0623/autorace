@@ -25,7 +25,7 @@ LIMIT_U = 0.5
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
-        super().__init__('parking')
+        super().__init__('lineTracing')
         self.get_logger().info('Lifecycle node created.')
         self.activate = False 
         
