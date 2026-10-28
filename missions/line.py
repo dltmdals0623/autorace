@@ -117,18 +117,19 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.get_logger().error(e)
 
     def drive(self, center):
-        try:
-            offset = (320-center)/200
-            self.twist_stamped.twist.angular.z = min(max(offset,-2),2)
-            self.twist_stamped.twist.linear.x = 0.18-(offset/10)
-            self.cmd_vel_publisher.publish(self.twist_stamped)
-            self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
-        except Exception as e:
-            self.get_logger().error(e)
-        finally:
-            self.twist_stamped.twist.angular.z = 0.0
-            self.twist_stamped.twist.linear.x = 0.0
-            self.cmd_vel_publisher.publish(self.twist_stamped)
+        if center != [-1,-1]:
+            try:
+                offset = (320-center)/200
+                self.twist_stamped.twist.angular.z = min(max(offset,-2),2)
+                self.twist_stamped.twist.linear.x = 0.18-(offset/10)
+                self.cmd_vel_publisher.publish(self.twist_stamped)
+                self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
+            except Exception as e:
+                self.get_logger().error(e)
+            finally:
+                self.twist_stamped.twist.angular.z = 0.0
+                self.twist_stamped.twist.linear.x = 0.0
+                self.cmd_vel_publisher.publish(self.twist_stamped)
 
     def check_direction(self, msg):
         self.direction = msg.data
