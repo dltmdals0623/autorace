@@ -105,9 +105,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 else:
                     if hullR is None: center=[-1,-1]
                     else: center = tr.cal_contour_moment_point(hullR)[0] -160
-                print(center)
+                print(center,end=' | ')
 
-                self.drive(center,end=' | ')
+                self.drive(center)
 
                 cv2.line(dst, (160, int(cam_h*LIMIT_U)), (160, cam_h), (  0,255,255),3)
                 cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
