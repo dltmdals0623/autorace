@@ -1,5 +1,3 @@
-import threading
-from rclpy.executors import SingleThreadedExecutor                  #type: ignore
 import rclpy                                                        #type: ignore
 from rclpy.qos import QoSProfile                                    #type: ignore
 from rclpy.lifecycle import LifecycleNode                           #type: ignore
@@ -27,10 +25,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
         super().__init__('lineTracing')
         self.get_logger().info('Lifecycle node created.')
-        self.activate = False 
-        self.latest_dst = None                 # 추가
-        self.frame_lock = threading.Lock()     # 추가
-
+        self.activate = False
+        self.frame=None
+        
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
         self.qos_profile = QoSProfile(depth=10) #통신 버퍼 크기 10
@@ -62,9 +59,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Deactivating...')
         self.activate = False
         self.cmd_vel_publisher.on_deactivate(state)
-        with self.frame_lock:
-            self.latest_dst = None
-
+        cv2.destroyAllWindows()
+        
         self.get_logger().info('Deactivating Complete')
         return super().on_deactivate(state)
         
@@ -79,9 +75,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Shutdowning...')
         self.activate = False
         self.destroy_publisher(self.cmd_vel_publisher)
-        with self.frame_lock:
-            self.latest_dst = None
         
+        cv2.destroyAllWindows()
         self.get_logger().info('Shutdowning Complete')
         return super().on_shutdown(state)
 
@@ -118,11 +113,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
 
-                with self.frame_lock:
-                    self.latest_dst = dst
+                self.frame=dst
 
             except CvBridgeError as e:  #type:ignore
-                self.get_logger().error(str(e))
+                self.get_logger().error(e)
 
     def drive(self, center):
         if center != -1:
@@ -133,7 +127,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.cmd_vel_publisher.publish(self.twist_stamped)
                 self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
             except Exception as e:
-                self.get_logger().error(str(e))
+                self.get_logger().error(e)
                 self.twist_stamped.twist.angular.z = 0.0
                 self.twist_stamped.twist.linear.x = 0.0
             finally:
@@ -147,38 +141,24 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             self.line = msg.data
             self.get_logger().info(f'/line_motor_state: {msg.data}')
 
-    def get_frame(self):
-        with self.frame_lock:
-            return None if self.latest_dst is None else self.latest_dst.copy()
-
-
 
 def main(args=None):
     rclpy.init(args=args)
     node = LineTracing()
-
-    executor = SingleThreadedExecutor()
-    executor.add_node(node)
-    spin_thread = threading.Thread(target=executor.spin, daemon=True)
-    spin_thread.start()                      # ROS는 별도 스레드에서 spin
-
     try:
-        while rclpy.ok():                    # 메인 스레드: 화면 표시
-            frame = node.get_frame()
-            if frame is not None:
-                cv2.imshow('dst', frame)
-            else:
-                cv2.destroyWindow('dst') if cv2.getWindowProperty('dst', cv2.WND_PROP_VISIBLE) >= 1 else None
-            if cv2.waitKey(30) & 0xFF == ord('q'):
-                break
-    except KeyboardInterrupt:
-        node.get_logger().info('Keyboard Interrupt (SIGINT)')
-    finally:
-        cv2.destroyAllWindows()
-        executor.shutdown()
-        node.destroy_node()
-        rclpy.try_shutdown()
+        rclpy.spin(node)
+        cv2.imshow('dst',node.frame)
 
+        key=cv2.waitKey(1)
+        if key == ord('q'):
+            raise(KeyboardInterrupt)
+    except Exception as e:
+        if e == KeyboardInterrupt:
+            node.get_logger().info('Keyboard Interrupt (SIGINT)')
+        else:
+            node.get_logger().error(e)
+    finally:
+        node.destroy_node()
 
 if __name__ == "__main__":
     main()
