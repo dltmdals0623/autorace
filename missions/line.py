@@ -113,6 +113,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
 
+                cv2.imshow('dst',dst)
+
             except CvBridgeError as e:  #type:ignore
                 self.get_logger().error(e)
 
