@@ -130,12 +130,12 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             self.cmd_vel_publisher.publish(self.twist_stamped)
 
     def check_direction(self, msg):
-        self.direction = msg
-        self.get_logger().info(f'/direction: {msg}')
+        self.direction = msg.data
+        self.get_logger().info(f'/direction: {msg.data}')
 
     def check_line(self, msg):
-            self.line = msg
-            self.get_logger().info(f'/line_motor_state: {msg}')
+            self.line = msg.data
+            self.get_logger().info(f'/line_motor_state: {msg.data}')
 
 
 def main(args=None):
