@@ -84,7 +84,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         if self.activate == True and self.line == 'play':
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
-                print('\rCamera is ON')
+                print('\rCamera is ON',end=' | ')
                 cam_h, cam_w = src.shape[:2]
                 dst = cv2.GaussianBlur(src,(0,0),2)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
@@ -107,7 +107,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     else: center = tr.cal_contour_moment_point(hullR)[0] -160
                 print(center)
 
-                self.drive(center)
+                self.drive(center,end=' | ')
 
                 cv2.line(dst, (160, int(cam_h*LIMIT_U)), (160, cam_h), (  0,255,255),3)
                 cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
