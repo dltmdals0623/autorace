@@ -1,16 +1,16 @@
-import rclpy                                                        #ignore
-from rclpy.node import Node                                         #ignore
-from rclpy.qos import QoSProfile                                    #ignore
-from rclpy.lifecycle import LifecycleNode                           #ignore
-from rclpy.lifecycle import State, TransitionCallbackReturn         #ignore
-from std_msgs.msg import String                                     #ignore
-from sensor_msgs.msg import CompressedImage                         #ignore
-from cv_bridge import CvBridge                                      #ignore
-from geometry_msgs.msg import TwistStamped                          #ignore
+import rclpy                                                        #type: ignore
+from rclpy.node import Node                                         #type: ignore
+from rclpy.qos import QoSProfile                                    #type: ignore
+from rclpy.lifecycle import LifecycleNode                           #type: ignore
+from rclpy.lifecycle import State, TransitionCallbackReturn         #type: ignore
+from std_msgs.msg import String                                     #type: ignore
+from sensor_msgs.msg import CompressedImage                         #type: ignore
+from cv_bridge import CvBridge                                      #type: ignore
+from geometry_msgs.msg import TwistStamped                          #type: ignore
 import tracker as tr
 import numpy as np
 import cv2
-from rclpy.lifecycle import Node, State, TransitionCallbackReturn   #ignore
+from rclpy.lifecycle import Node, State, TransitionCallbackReturn   #type: ignore
 
 
 Y_MIN = np.array([  15, 50, 40])
@@ -112,7 +112,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
 
-            except CvBridgeError as e:
+            except CvBridgeError as e:  #type:ignore
                 self.get_logger().error(e)
 
     def drive(self, center):
@@ -131,9 +131,11 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def check_direction(self, msg):
         self.direction = msg
+        self.get_logger().info(f'/direction: {msg}')
 
     def check_line(self, msg):
             self.line = msg
+            self.get_logger().info(f'/line_motor_state: {msg}')
 
 
 def main(args=None):
