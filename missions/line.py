@@ -1,17 +1,16 @@
-import rclpy
-from rclpy.node import Node
-from rclpy.qos import QoSProfile
-from rclpy.lifecycle import LifecycleNode
-from rclpy.lifecycle import State, TransitionCallbackReturn
-from std_msgs.msg import String
-from sensor_msgs.msg import CompressedImage
-from cv_bridge import CvBridge
-from geometry_msgs.msg import TwistStamped
+import rclpy                                                        #ignore
+from rclpy.node import Node                                         #ignore
+from rclpy.qos import QoSProfile                                    #ignore
+from rclpy.lifecycle import LifecycleNode                           #ignore
+from rclpy.lifecycle import State, TransitionCallbackReturn         #ignore
+from std_msgs.msg import String                                     #ignore
+from sensor_msgs.msg import CompressedImage                         #ignore
+from cv_bridge import CvBridge                                      #ignore
+from geometry_msgs.msg import TwistStamped                          #ignore
 import tracker as tr
 import numpy as np
 import cv2
-import math
-from rclpy.lifecycle import Node, State, TransitionCallbackReturn
+from rclpy.lifecycle import Node, State, TransitionCallbackReturn   #ignore
 
 
 Y_MIN = np.array([  15, 50, 40])
