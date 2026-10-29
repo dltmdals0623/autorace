@@ -55,5 +55,5 @@ CATKIN_IGNORE
 !/missions
 !/core
 !gitignore
-
+!colorpicker.py
 traffic.py
