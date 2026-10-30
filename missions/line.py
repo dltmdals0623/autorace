@@ -1,3 +1,7 @@
+import os
+os.environ.setdefault('QT_QPA_PLATFORM', 'xcb')
+os.environ.setdefault('LIBGL_ALWAYS_SOFTWARE', '1')
+
 import rclpy                                                        #type: ignore
 from rclpy.qos import QoSProfile                                    #type: ignore
 from rclpy.lifecycle import LifecycleNode                           #type: ignore
@@ -39,6 +43,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.direction_subscriber = self.create_subscription(String, '/direction', self.check_direction, self.qos_profile)         #추적할 라인 방향 구독
         self.line_motor_subscriber = self.create_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
         self.cmd_vel_publisher = self.create_lifecycle_publisher(TwistStamped, '/cmd_vel', self.qos_profile)                                #모터 제어 발행
+        self.gui_timer = self.create_timer(0.02, self.gui_callback)
         
         self.cv_bridge = CvBridge()
         self.direction = 'both'
@@ -66,6 +71,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
     def on_cleanup(self, state: State):     #노드 초기화단계 전환
         self.get_logger().info('CleanUp...')
+        self.destroy_timer(self.gui_timer)
         self.destroy_publisher(self.cmd_vel_publisher)
         
         self.get_logger().info('CleanUp Complete')
@@ -118,6 +124,15 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             except CvBridgeError as e:  #type:ignore
                 self.get_logger().error(e)
 
+    def gui_callback(self):
+        if self.frame is not None:
+            cv2.imshow('dst',self.frame)
+
+        key=cv2.waitKey(1)
+        if key == ord('q'):
+            self.get_logger().info('Keyboard Interrupt (SIGINT)')
+            rclpy.shutdown()
+
     def drive(self, center):
         if center != -1:
             try:
@@ -147,17 +162,12 @@ def main(args=None):
     node = LineTracing()
     try:
         rclpy.spin(node)
-        cv2.imshow('dst',node.frame)
-
-        key=cv2.waitKey(1)
-        if key == ord('q'):
-            raise(KeyboardInterrupt)
+    except KeyboardInterrupt:
+        node.get_logger().info('Keyboard Interrupt (SIGINT)')
     except Exception as e:
-        if e == KeyboardInterrupt:
-            node.get_logger().info('Keyboard Interrupt (SIGINT)')
-        else:
-            node.get_logger().error(e)
+        node.get_logger().error(str(e))
     finally:
+        cv2.destroyAllWindows()
         node.destroy_node()
 
 if __name__ == "__main__":
