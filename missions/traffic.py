@@ -36,7 +36,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
         self.cv_bridge = CvBridge()
-
+        self.frame=None
         self.red, self.green = None, None
         self.standBy=False
 
