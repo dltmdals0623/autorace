@@ -56,4 +56,3 @@ CATKIN_IGNORE
 !/core
 !gitignore
 !colorpicker.py
-traffic.py

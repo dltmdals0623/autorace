@@ -1,0 +1,139 @@
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile
+from rclpy.lifecycle import LifecycleNode
+from rclpy.lifecycle import State, TransitionCallbackReturn
+from std_msgs.msg import String
+from sensor_msgs.msg import CompressedImage
+from cv_bridge import CvBridge
+from geometry_msgs.msg import TwistStamped
+import tracker as tr
+import numpy as np
+import cv2
+from rclpy.lifecycle import Node, State, TransitionCallbackReturn
+
+
+R_MIN = np.array([  15, 50, 40])
+R_MAX = np.array([  60, 180, 204])
+
+G_MIN = np.array([  25, 130, 164])
+G_MAX = np.array([  25, 130, 164])
+
+LIMIT_U = 0.5
+
+
+class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
+    def __init__(self):             #노드 초기화
+        super().__init__('lineTracing')
+        self.get_logger().info('Lifecycle node created.')
+        self.activate = False 
+
+    def on_configure(self, state: State):   #노드 세팅단계 전환
+        self.get_logger().info('Configuring...')
+        self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 
+
+        self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
+        self.get_logger().info("real node mode")
+        self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
+        self.gui_timer = self.create_timer(0.3, self.gui_callback)
+
+        self.cv_bridge = CvBridge()
+
+        self.red, self.green = None, None
+        self.standBy=False
+
+        self.get_logger().info('Configuring Complete')
+        return TransitionCallbackReturn.SUCCESS         #상태 전환 성공 반환
+
+    def on_activate(self, state: State):    #노드 활성화단계 전환
+        self.get_logger().info('Activating...')
+        self.activate = True
+        self.line_motor_publisher.on_activate(state)
+        self.line_motor_publisher.publish("stop")
+        self.get_logger().info('Activating Complete')
+        return super().on_activate(state)
+
+    def on_deactivate(self, state: State):  #노드 비활성화단계 전환
+        self.get_logger().info('Deactivating...')
+        self.activate = False
+        self.line_motor_publisher.on_deactivate(state)
+        cv2.destroyAllWindows()
+
+        self.get_logger().info('Deactivating Complete')
+        return super().on_deactivate(state)
+
+    def on_cleanup(self, state: State):     #노드 초기화단계 전환
+        self.get_logger().info('CleanUp...')
+        self.destroy_publisher(self.line_motor_publisher)
+
+        self.get_logger().info('CleanUp Complete')
+        return super().on_cleanup(state)
+
+    def on_shutdown(self, state: State):    #노드 종료단계 전환
+        self.get_logger().info('Shutdowning...')
+        self.activate = False
+        self.destroy_publisher(self.line_motor_publisher)
+
+        cv2.destroyAllWindows()
+        self.get_logger().info('Shutdowning Complete')
+        return super().on_shutdown(state)
+
+    def img_callback(self, img):
+        if self.activate == True and self.line == 'play':
+            try:
+                src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
+                print('\rCamera is ON',end=' | ')
+                cam_h, cam_w = src.shape[:2]
+                dst = cv2.GaussianBlur(src,(0,0),2)
+                hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
+                hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
+
+                self.red = cv2.inRange(hsv, R_MIN, R_MAX)
+                self.green = cv2.inRange(hsv, G_MIN, G_MAX)
+                redred = tr.extract_contours(self.red,2000)
+                greengreen = tr.extract_contours(self.green,2000)
+
+                if len(redred) != 0:
+                    self.standBy=True
+                    self.get_logger().info("Ready to START")
+                if len(greengreen) != 0:
+                    self.get_logger().info("START Driving")
+                    self.line_motor_publisher.publish("play")
+                    self.trigger_deactivate()
+
+                self.frame=dst
+
+            except CvBridgeError as e:  #type:ignore
+                self.get_logger().error(e)
+
+    def gui_callback(self):
+            if self.frame is not None:
+                cv2.imshow('dst',self.frame)
+                cv2.imshow('red',self.red)
+                cv2.imshow('green',self.green)
+    
+            key=cv2.waitKey(1)
+            if key == ord('q'):
+                self.get_logger().info('Keyboard Interrupt (SIGINT)')
+                rclpy.shutdown()
+
+
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = LineTracing()
+    node.trigger_configure()
+    node.trigger_activate()
+    try:
+        rclpy.spin(node)
+    except Exception as e:
+        if e == KeyboardInterrupt:
+            node.get_logger().info('Keyboard Interrupt (SIGINT)')
+        else:
+            node.get_logger().error(e)
+    finally:
+        node.destroy_node()
+
+if __name__ == "__main__":
+    main()

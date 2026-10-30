@@ -34,7 +34,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
-        self.qos_profile = QoSProfile(depth=10) #통신 버퍼 크기 10
+        self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 1
 
         self.twist_stamped = TwistStamped()
 
@@ -46,8 +46,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
         
         self.cv_bridge = CvBridge()
+
         self.direction = 'both'
         self.line = 'stop'
+        self.lineL,self.lineR = None,None
         
         self.get_logger().info('Configuring Complete')
         return TransitionCallbackReturn.SUCCESS         #상태 전환 성공 반환
@@ -96,10 +98,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
 
-                lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
-                lineR = cv2.inRange(hsv, W_MIN, W_MAX)
-                contL = tr.extract_contours(lineL,1000)
-                contR = tr.extract_contours(lineR,1000)
+                self.lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
+                self.lineR = cv2.inRange(hsv, W_MIN, W_MAX)
+                contL = tr.extract_contours(self.lineL,1000)
+                contR = tr.extract_contours(self.lineR,1000)
 
                 hullL,hullR = None,None
                 if contL: hullL = cv2.convexHull(contL[0])
@@ -115,8 +117,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
                 self.drive(center)
 
-                cv2.line(dst, (160, int(cam_h*LIMIT_U)), (160, cam_h), (  0,255,255),3)
-                cv2.line(dst, (480, int(cam_h*LIMIT_U)), (480, cam_h), (255,255,255),3)
+                cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  0,255,255),3)
+                cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (255,255,255),3)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
 
                 self.frame=dst
@@ -127,6 +129,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def gui_callback(self):
         if self.frame is not None:
             cv2.imshow('dst',self.frame)
+            cv2.imshow('yellow',self.lineL)
+            cv2.imshow('white',self.lineR)
 
         key=cv2.waitKey(1)
         if key == ord('q'):
@@ -160,6 +164,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 def main(args=None):
     rclpy.init(args=args)
     node = LineTracing()
+    node.trigger_configure()
+    node.trigger_activate()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
