@@ -77,7 +77,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         return super().on_shutdown(state)
 
     def img_callback(self, img):
-        if self.activate == True and self.line == 'play':
+        if self.activate == True:
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 print('\rCamera is ON',end=' | ')
