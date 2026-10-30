@@ -1,7 +1,3 @@
-import os
-os.environ.setdefault('QT_QPA_PLATFORM', 'xcb')
-os.environ.setdefault('LIBGL_ALWAYS_SOFTWARE', '1')
-
 import rclpy                                                        #type: ignore
 from rclpy.qos import QoSProfile                                    #type: ignore
 from rclpy.lifecycle import LifecycleNode                           #type: ignore

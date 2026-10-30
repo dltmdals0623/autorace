@@ -1,16 +1,14 @@
-import rclpy
-from rclpy.node import Node
-from rclpy.qos import QoSProfile
-from rclpy.lifecycle import LifecycleNode
-from rclpy.lifecycle import State, TransitionCallbackReturn
-from std_msgs.msg import String
-from sensor_msgs.msg import CompressedImage
-from cv_bridge import CvBridge
-from geometry_msgs.msg import TwistStamped
+import rclpy                                                        #type: ignore
+from rclpy.qos import QoSProfile                                    #type: ignore
+from rclpy.lifecycle import LifecycleNode                           #type: ignore
+from rclpy.lifecycle import State, TransitionCallbackReturn         #type: ignore
+from std_msgs.msg import String                                     #type: ignore
+from sensor_msgs.msg import CompressedImage                         #type: ignore
+from cv_bridge import CvBridge, CvBridgeError                       #type: ignore
 import tracker as tr
 import numpy as np
 import cv2
-from rclpy.lifecycle import Node, State, TransitionCallbackReturn
+from rclpy.lifecycle import State, TransitionCallbackReturn   #type: ignore
 
 
 R_MIN = np.array([  15, 50, 40])
@@ -34,7 +32,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
-        self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
+        self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
         self.gui_timer = self.create_timer(0.3, self.gui_callback)
 
         self.cv_bridge = CvBridge()
