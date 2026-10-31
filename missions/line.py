@@ -98,8 +98,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
                 self.lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
                 self.lineR = cv2.inRange(hsv, W_MIN, W_MAX)- self.lineL
-                self.lineR[:, :cam_w//3] = 0
                 self.lineL[:, cam_w-cam_w//3:] = 0
+                self.lineR[:, :cam_w//3] = 0
                 contL = tr.extract_contours(self.lineL,1000)
                 contR = tr.extract_contours(self.lineR,1000)
 
@@ -138,7 +138,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def gui_callback(self):
         if self.frame is not None:
             cv2.imshow('dst',self.frame)
-            cv2.imshow('white',self.lineL)
+            cv2.imshow('white',self.lineR)
             cv2.imshow('yellow',self.lineL)
 
         key=cv2.waitKey(1)
