@@ -17,8 +17,6 @@ R_MAX = np.array([180, 255, 255])
 G_MIN = np.array([ 38, 125, 180])
 G_MAX = np.array([ 81, 255, 255])
 
-LIMIT_U = 0.5
-
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
@@ -84,7 +82,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cam_h, cam_w = src.shape[:2]
                 dst = cv2.GaussianBlur(src,(0,0),2)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
-                hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
 
                 self.red = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+10,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv, np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
                 self.green = cv2.inRange(hsv, G_MIN, G_MAX)
