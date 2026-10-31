@@ -137,7 +137,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def drive(self, center):
         self.twist_stamped.header.stamp = self.get_clock().now().to_msg()
-        self.twist_stamped.frame_id = 'base_link'
+        self.twist_stamped.header.frame_id = 'base_link'
 
         try:
             if center != -1:
