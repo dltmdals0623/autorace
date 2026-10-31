@@ -53,6 +53,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.activate = False
         self.line_motor_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
+        cv2.waitKey(1)
 
         self.get_logger().info('Deactivating Complete')
         return super().on_deactivate(state)
@@ -68,8 +69,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Shutdowning...')
         self.activate = False
         self.destroy_publisher(self.line_motor_publisher)
-
         cv2.destroyAllWindows()
+        cv2.waitKey(1)
+
         self.get_logger().info('Shutdowning Complete')
         return super().on_shutdown(state)
 
@@ -101,6 +103,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.get_logger().error(str(e))
 
     def gui_callback(self):
+        if self.activate == True:
             if self.frame is not None:
                 cv2.imshow('dst',self.frame)
                 cv2.imshow('red',self.red)
@@ -126,6 +129,9 @@ def main(args=None):
     except Exception as e:
         node.get_logger().error(e)
     finally:
+        cv2.destroyAllWindows()
+        cv2.waitKey(1)
+
         node.destroy_node()
 
 if __name__ == "__main__":
