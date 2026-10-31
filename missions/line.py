@@ -40,7 +40,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
         self.cv_bridge = CvBridge()
 
-        self.direction = 'both'
+        self.direction = 'right'
         self.line = 'stop'
         self.lineL,self.lineR = None,None
         
@@ -111,6 +111,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     center = -1 if hullR is None else tr.cal_contour_moment_point(hullR)[0] + cam_w//4
 
                 self.cal_offset(center)
+                
+                cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  255,255,255),1)
+                cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (0,255,255),1)
+                cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),1)
 
                 if hullL is not None: cv2.drawContours(dst, [hullL], -1, (255,255,255), 2)
                 if hullR is not None: cv2.drawContours(dst, [hullR], -1, (  0,255,255), 2)
@@ -119,12 +123,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if tgt_hull is not None:
                     cy = tr.cal_contour_moment_point(tgt_hull)[1]
                     cv2.circle(dst, (int(center), cy), 8, (0,0,255), -1)
+                    cv2.line(dst, (cam_w//2,cam_h),(int(center), cy), (0,0,255), 3)
 
                 cv2.line(dst, (cam_w//2, int(cam_h*LIMIT_U)), (cam_w//2, cam_h), (255,0,0), 2)
 
-                cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  255,255,255),3)
-                cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (0,255,255),3)
-                cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
 
 
             except Exception as e:
