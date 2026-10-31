@@ -118,11 +118,12 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (255,255,255),1)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),1)
 
-                if hullL is not None: cv2.drawContours(dst, [hullL], -1, (255,255,255), 2)
-                if hullR is not None: cv2.drawContours(dst, [hullR], -1, (  0,255,255), 2)
+                if hullL is not None: cv2.drawContours(dst, [hullL], -1, (  0,255,255), 2)
+                if hullR is not None: cv2.drawContours(dst, [hullR], -1, (255,255,255), 2)
 
                 tgt_hull = hullL if self.direction == 'left' else hullR
                 if tgt_hull is not None:
+                    cv2.drawContours(dst, [tgt_hull], -1, (0,0,255), 2)
                     cy = tr.cal_contour_moment_point(tgt_hull)[1]
                     cv2.circle(dst, (int(center), cy), 8, (0,0,255), -1)
                     cv2.line(dst, (cam_w//2,cam_h),(int(center), cy), (0,0,255), 3)
@@ -138,7 +139,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         if self.frame is not None:
             cv2.imshow('dst',self.frame)
             cv2.imshow('white',self.lineL)
-            cv2.imshow('yellow',self.lineR)
+            cv2.imshow('yellow',self.lineL)
 
         key=cv2.waitKey(1)
         if key == ord('q'):
