@@ -15,7 +15,7 @@ Y_MIN = np.array([  20, 75, 144])
 Y_MAX = np.array([  31, 241, 255])
 
 W_MIN = np.array([  0, 0, 181])
-W_MAX = np.array([  179, 40, 255])
+W_MAX = np.array([  180, 40, 255])
 
 LIMIT_U = 0.7
 LIMIT_D = 0.95
