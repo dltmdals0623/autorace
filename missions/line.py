@@ -97,7 +97,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.frame=dst
 
                 self.lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
-                self.lineR = cv2.inRange(hsv, W_MIN, W_MAX)- self.lineL
+                self.lineR = cv2.bitwise_and(cv2.inRange(hsv, W_MIN, W_MAX), cv2.bitwise_not(self.lineL))
                 self.lineL[:, int(cam_w-cam_w//2.3):] = 0
                 self.lineR[:, :int(cam_w//2.3)] = 0
                 contL = tr.extract_contours(self.lineL,1000)
