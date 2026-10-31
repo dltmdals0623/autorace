@@ -106,9 +106,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
                 if self.direction == 'left':
-                    center = -1 if hullL is None else tr.cal_contour_moment_point(hullL)[0] + cam_w//4
+                    center = -1 if hullL is None else tr.cal_contour_moment_point(hullL)[0] + (cam_w//2-200)
                 else:
-                    center = -1 if hullR is None else tr.cal_contour_moment_point(hullR)[0] - cam_w//4
+                    center = -1 if hullR is None else tr.cal_contour_moment_point(hullR)[0] - (cam_w//2-200)
 
                 self.cal_offset(center)
 
