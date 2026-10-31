@@ -96,8 +96,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
                 self.frame=dst
 
-                self.lineR = cv2.inRange(hsv, Y_MIN, Y_MAX)
-                self.lineL = cv2.inRange(hsv, W_MIN, W_MAX)- self.lineR
+                self.lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
+                self.lineR = cv2.inRange(hsv, W_MIN, W_MAX)- self.lineR
                 self.lineR[:, :cam_w//3] = 0
                 self.lineL[:, cam_w-cam_w//3:] = 0
                 contL = tr.extract_contours(self.lineL,1000)
@@ -114,8 +114,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
                 self.cal_offset(center)
 
-                cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  255,255,255),1)
-                cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (0,255,255),1)
+                cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  0,255,255),1)
+                cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (255,255,255),1)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),1)
 
                 if hullL is not None: cv2.drawContours(dst, [hullL], -1, (255,255,255), 2)
@@ -153,7 +153,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
                 offset = (half_w - center) / 200.0
                 offset = max(min(offset, 1.0), -1.0)
-                lin = max(0.05, 0.15 - abs(offset) / 15)
+                lin = max(0.05, 0.15 - abs(offset) / 20)
                 ang = float(offset/5)
                 
         except Exception as e:
