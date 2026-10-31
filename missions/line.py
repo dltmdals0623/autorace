@@ -141,14 +141,14 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             if center != -1:
                 offset = (320 - center) / 200
                 offset = max(min(offset, 1.0), -1.0)                      # offset 자체를 먼저 제한
-                self.twist_stamped.twist.linear.x = max(0.05, 0.18 - abs(offset) / 10)   # abs, 최저/최고 제한
+                self.twist_stamped.twist.linear.x = max(0.05, 0.15 - abs(offset)/10)   # abs, 최저/최고 제한
                 self.twist_stamped.twist.linear.y = 0.0
                 self.twist_stamped.twist.linear.z = 0.0
 
                 self.twist_stamped.twist.angular.x = 0.0
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = float(offset)         # 필요하면 ±1.0 정도로 낮게
-                self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
+                self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {max(0.05, 0.15 - abs(offset)/10)}')
                 
             else:
                 self.twist_stamped.twist.linear.x = 0.0
