@@ -15,3 +15,8 @@ def distance(pos1, pos2):                               #좌표 거리 계산 �
         return abs(pos1[1] - pos2[1])                                   #두 점의 y좌표 거리 리턴
     print("\033[32mSortError: Cannot calculate distance\033[0m")           #x, y좌표가 모두 없으면 에러레벨로 로그 출력
     return None                                                     #빈 값 리턴        
+
+def get_theta(pos1, pos2):
+        if pos1 is None or pos2 is None:
+            return 0,0
+        return -np.degrees(np.arctan((pos1[0]-pos2[0]) / (pos1[1]-pos2[1])))

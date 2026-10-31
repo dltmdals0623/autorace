@@ -4,16 +4,15 @@ from rclpy.lifecycle import LifecycleNode                           #type: ignor
 from rclpy.lifecycle import State, TransitionCallbackReturn         #type: ignore
 from std_msgs.msg import String                                     #type: ignore
 from sensor_msgs.msg import CompressedImage                         #type: ignore
-from cv_bridge import CvBridge, CvBridgeError                       #type: ignore
+from cv_bridge import CvBridge                                      #type: ignore
 from geometry_msgs.msg import TwistStamped                          #type: ignore
 import tracker as tr
 import numpy as np
 import cv2
-from rclpy.lifecycle import Node, State, TransitionCallbackReturn   #type: ignore
 
 
 Y_MIN = np.array([  20, 99, 144])
-Y_MAX = np.array([  280, 241, 254])
+Y_MAX = np.array([  28, 241, 254])
 
 W_MIN = np.array([  0, 0, 181])
 W_MAX = np.array([  179, 40, 255])
@@ -31,8 +30,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
         self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 1
-
-        self.twist_stamped = TwistStamped()
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
@@ -60,6 +57,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def on_deactivate(self, state: State):  #노드 비활성화단계 전환
         self.get_logger().info('Deactivating...')
+        self.drive(0,0)
+
         self.activate = False
         self.cmd_vel_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
@@ -103,16 +102,25 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 contR = tr.extract_contours(self.lineR,1000)
 
                 hullL,hullR = None,None
-                if contL: hullL = cv2.convexHull(contL[0])
-                if contR: hullR = cv2.convexHull(contR[0])
+                if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
+                if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
                 if self.direction == 'left':
                     center = -1 if hullL is None else tr.cal_contour_moment_point(hullL)[0] - cam_w//4
                 else:
                     center = -1 if hullR is None else tr.cal_contour_moment_point(hullR)[0] + cam_w//4
-                # print(center,end=' | ')
 
-                self.drive(center)
+                self.cal_offset(center)
+
+                if hullL is not None: cv2.drawContours(dst, [hullL], -1, (255,255,255), 2)
+                if hullR is not None: cv2.drawContours(dst, [hullR], -1, (  0,255,255), 2)
+
+                tgt_hull = hullL if self.direction == 'left' else hullR
+                if tgt_hull is not None:
+                    cy = tr.cal_contour_moment_point(tgt_hull)[1]
+                    cv2.circle(dst, (int(center), cy), 8, (0,0,255), -1)
+
+                cv2.line(dst, (cam_w//2, int(cam_h*LIMIT_U)), (cam_w//2, cam_h), (255,0,0), 2)
 
                 cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  0,255,255),3)
                 cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (255,255,255),3)
@@ -125,51 +133,45 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def gui_callback(self):
         if self.frame is not None:
             cv2.imshow('dst',self.frame)
-            cv2.imshow('yellow',self.lineL)
-            cv2.imshow('white',self.lineR)
+            cv2.imshow('white',self.lineL)
+            cv2.imshow('yellow',self.lineR)
 
         key=cv2.waitKey(1)
         if key == ord('q'):
+            self.drive(0,0)
             self.get_logger().info('Keyboard Interrupt (SIGINT)')
             rclpy.shutdown()
 
-    def drive(self, center):
-        self.twist_stamped.header.stamp = self.get_clock().now().to_msg()
-        self.twist_stamped.header.frame_id = 'base_link'
-
+    def cal_offset(self, center):
+        lin, ang = 0.0, 0.0
         try:
             if center != -1:
-                offset = (320 - center) / 200
-                offset = max(min(offset, 1.0), -1.0)                      # offset 자체를 먼저 제한
-                self.twist_stamped.twist.linear.x = max(0.05, 0.15 - abs(offset)/10)   # abs, 최저/최고 제한
-                self.twist_stamped.twist.linear.y = 0.0
-                self.twist_stamped.twist.linear.z = 0.0
-
-                self.twist_stamped.twist.angular.x = 0.0
-                self.twist_stamped.twist.angular.y = 0.0
-                self.twist_stamped.twist.angular.z = float(offset)         # 필요하면 ±1.0 정도로 낮게
-                self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {max(0.05, 0.15 - abs(offset)/10)}')
+                half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
+                offset = (half_w - center) / 200.0
+                offset = max(min(offset, 1.0), -1.0)
+                lin = max(0.05, 0.15 - abs(offset) / 10)
+                ang = float(offset)
                 
-            else:
-                self.twist_stamped.twist.linear.x = 0.0
-                self.twist_stamped.twist.linear.y = 0.0
-                self.twist_stamped.twist.linear.z = 0.0
-
-                self.twist_stamped.twist.angular.x = 0.0
-                self.twist_stamped.twist.angular.y = 0.0
-                self.twist_stamped.twist.angular.z = 0.0
-
         except Exception as e:
             self.get_logger().error(str(e))
-            self.twist_stamped.twist.linear.x = 0.0
-            self.twist_stamped.twist.linear.y = 0.0
-            self.twist_stamped.twist.linear.z = 0.0
-
-            self.twist_stamped.twist.angular.x = 0.0
-            self.twist_stamped.twist.angular.y = 0.0
-            self.twist_stamped.twist.angular.z = 0.0
+            lin, ang = 0.0, 0.0
         finally:
-            self.cmd_vel_publisher.publish(self.twist_stamped)
+            self.drive(lin,ang)
+
+    def drive(self,lin,ang):
+        msg = TwistStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'base_link'
+
+        msg.twist.linear.x = float(max(-0.22, min(0.22, lin)))
+        msg.twist.linear.y = 0.0
+        msg.twist.linear.z = 0.0
+        msg.twist.angular.x = 0.0
+        msg.twist.angular.y = 0.0
+        msg.twist.angular.z = float(max(-2.84, min(2.84, ang)))
+        self.get_logger().info(f'Ang: {ang:.2f}\tLin: {lin:.2f}')
+        self.cmd_vel_publisher.publish(msg)
+
 
     def check_direction(self, msg):
         self.direction = msg.data
@@ -177,6 +179,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def check_line(self, msg):
             self.line = msg.data
+            self.drive(0,0)
             self.get_logger().info(f'/line_motor_state: {msg.data}')
 
 
