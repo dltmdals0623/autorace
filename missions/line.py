@@ -160,7 +160,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = 0.0
 
-            self.cmd_vel_publisher.publish(self.twist_stamped)
         except Exception as e:
             self.get_logger().error(e)
             self.twist_stamped.twist.linear.x = 0.0
