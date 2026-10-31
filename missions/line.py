@@ -136,9 +136,11 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             rclpy.shutdown()
 
     def drive(self, center):
-        if center != -1:
-            self.twist_stamped.header.stamp = self.get_clock().now().to_msg()
-            try:
+        self.twist_stamped.header.stamp = self.get_clock().now().to_msg()
+        self.twist_stamped.frame_id = 'base_link'
+
+        try:
+            if center != -1:
                 offset = (320-center)/200
                 self.twist_stamped.twist.linear.x = 0.18-(offset/10)
                 self.twist_stamped.twist.linear.y = 0.0
@@ -147,10 +149,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.x = 0.0
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = min(max(float(offset),-2.0),2.0)
-                self.cmd_vel_publisher.publish(self.twist_stamped)
                 self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
-            except Exception as e:
-                self.get_logger().error(e)
+                
+            else:
                 self.twist_stamped.twist.linear.x = 0.0
                 self.twist_stamped.twist.linear.y = 0.0
                 self.twist_stamped.twist.linear.z = 0.0
@@ -158,8 +159,19 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.x = 0.0
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = 0.0
-            finally:
-                self.cmd_vel_publisher.publish(self.twist_stamped)
+
+            self.cmd_vel_publisher.publish(self.twist_stamped)
+        except Exception as e:
+            self.get_logger().error(e)
+            self.twist_stamped.twist.linear.x = 0.0
+            self.twist_stamped.twist.linear.y = 0.0
+            self.twist_stamped.twist.linear.z = 0.0
+
+            self.twist_stamped.twist.angular.x = 0.0
+            self.twist_stamped.twist.angular.y = 0.0
+            self.twist_stamped.twist.angular.z = 0.0
+        finally:
+            self.cmd_vel_publisher.publish(self.twist_stamped)
 
     def check_direction(self, msg):
         self.direction = msg.data
