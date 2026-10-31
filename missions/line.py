@@ -94,8 +94,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
 
-                self.lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
-                self.lineR = cv2.inRange(hsv, W_MIN, W_MAX)
+                self.lineL = cv2.inRange(hsv, W_MIN, W_MAX)
+                self.lineR = cv2.inRange(hsv, Y_MIN, Y_MAX)
                 self.lineL[:, cam_w//2:] = 0
                 self.lineR[:, :cam_w//2] = 0
                 contL = tr.extract_contours(self.lineL,1000)
@@ -139,14 +139,24 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         if center != -1:
             try:
                 offset = (320-center)/200
-                self.twist_stamped.twist.angular.z = min(max(offset,-2),2)
                 self.twist_stamped.twist.linear.x = 0.18-(offset/10)
+                self.twist_stamped.twist.linear.y = 0.0
+                self.twist_stamped.twist.linear.z = 0.0
+
+                self.twist_stamped.twist.angular.x = 0.0
+                self.twist_stamped.twist.angular.y = 0.0
+                self.twist_stamped.twist.angular.z = min(max(float(offset),-2.0),2.0)
                 self.cmd_vel_publisher.publish(self.twist_stamped)
                 self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
             except Exception as e:
                 self.get_logger().error(e)
-                self.twist_stamped.twist.angular.z = 0.0
                 self.twist_stamped.twist.linear.x = 0.0
+                self.twist_stamped.twist.linear.y = 0.0
+                self.twist_stamped.twist.linear.z = 0.0
+
+                self.twist_stamped.twist.angular.x = 0.0
+                self.twist_stamped.twist.angular.y = 0.0
+                self.twist_stamped.twist.angular.z = 0.0
             finally:
                 self.cmd_vel_publisher.publish(self.twist_stamped)
 
