@@ -45,7 +45,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Activating...')
         self.activate = True
         self.line_motor_publisher.on_activate(state)
-        self.line_motor_publisher.publish(String("stop"))
         self.get_logger().info('Activating Complete')
         return super().on_activate(state)
 
