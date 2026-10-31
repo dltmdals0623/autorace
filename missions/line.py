@@ -12,11 +12,11 @@ import cv2
 from rclpy.lifecycle import Node, State, TransitionCallbackReturn   #type: ignore
 
 
-Y_MIN = np.array([  15, 50, 40])
-Y_MAX = np.array([  60, 180, 204])
+Y_MIN = np.array([  20, 99, 144])
+Y_MAX = np.array([  280, 241, 254])
 
-W_MIN = np.array([  25, 130, 164])
-W_MAX = np.array([  25, 130, 164])
+W_MIN = np.array([  0, 0, 181])
+W_MAX = np.array([  180, 40, 255])
 
 LIMIT_U = 0.5
 

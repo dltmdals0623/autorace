@@ -22,7 +22,7 @@ class ColorPicker(LifecycleNode):   #라이프사이클 노드 정의
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
-        self.qos_profile = QoSProfile(depth=10) #통신 버퍼 크기 10
+        self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 10
         self.cv_bridge = CvBridge()
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
