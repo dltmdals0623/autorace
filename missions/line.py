@@ -17,7 +17,8 @@ Y_MAX = np.array([  28, 241, 254])
 W_MIN = np.array([  0, 0, 181])
 W_MAX = np.array([  179, 40, 255])
 
-LIMIT_U = 0.75
+LIMIT_U = 0.6
+LIMIT_D = 0.25
 
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
@@ -92,6 +93,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 dst = cv2.GaussianBlur(src,(0,0),2)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
+                hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
                 self.frame=dst
 
                 self.lineR = cv2.inRange(hsv, Y_MIN, Y_MAX)
@@ -152,7 +154,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 offset = (half_w - center) / 200.0
                 offset = max(min(offset, 1.0), -1.0)
                 lin = max(0.05, 0.15 - abs(offset) / 10)
-                ang = float(offset)
+                ang = float(offset/10)
                 
         except Exception as e:
             self.get_logger().error(str(e))
