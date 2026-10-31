@@ -147,7 +147,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = min(max(float(offset),-2.0),2.0)
                 self.cmd_vel_publisher.publish(self.twist_stamped)
-                self.get_logger().info(f'\rAng: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
+                self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
             except Exception as e:
                 self.get_logger().error(e)
                 self.twist_stamped.twist.linear.x = 0.0
