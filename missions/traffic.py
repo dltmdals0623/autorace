@@ -45,7 +45,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Activating...')
         self.activate = True
         self.line_motor_publisher.on_activate(state)
-        self.line_motor_publisher.publish("stop")
+        self.line_motor_publisher.publish(String("stop"))
         self.get_logger().info('Activating Complete')
         return super().on_activate(state)
 
@@ -93,13 +93,13 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     self.get_logger().info("Ready to START")
                 if len(greengreen) != 0:
                     self.get_logger().info("START Driving")
-                    self.line_motor_publisher.publish("play")
+                    self.line_motor_publisher.publish(String("play"))
                     self.trigger_deactivate()
 
                 self.frame=dst
 
             except CvBridgeError as e:  #type:ignore
-                self.get_logger().error(e)
+                self.get_logger().error(str(e))
 
     def gui_callback(self):
             if self.frame is not None:
