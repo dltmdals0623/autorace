@@ -11,8 +11,8 @@ import numpy as np
 import cv2
 
 
-Y_MIN = np.array([  20, 99, 144])
-Y_MAX = np.array([  28, 241, 254])
+Y_MIN = np.array([  20, 75, 144])
+Y_MAX = np.array([  31, 241, 255])
 
 W_MIN = np.array([  0, 0, 181])
 W_MAX = np.array([  179, 40, 255])
@@ -98,8 +98,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
                 self.lineR = cv2.inRange(hsv, Y_MIN, Y_MAX)
                 self.lineL = cv2.inRange(hsv, W_MIN, W_MAX)- self.lineR
-                self.lineR[:, :cam_w//2] = 0
-                self.lineL[:, cam_w//2:] = 0
+                self.lineR[:, :cam_w//3] = 0
+                self.lineL[:, cam_w-cam_w//3:] = 0
                 contL = tr.extract_contours(self.lineL,1000)
                 contR = tr.extract_contours(self.lineR,1000)
 
