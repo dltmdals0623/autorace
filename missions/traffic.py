@@ -89,9 +89,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if len(redred) != 0 and self.standBy == False:
                     self.standBy=True
                     self.get_logger().info("Ready to START")
-                if len(greengreen) != 0:
+                if len(greengreen) != 0 and self.standBy == True:
                     self.get_logger().info("START Driving")
-                    self.line_motor_publisher.publish(String("play"))
+                    self.line_motor_publisher.publish(String(data="play"))
+                    self.activate = False
                     self.trigger_deactivate()
 
                 self.frame=dst
@@ -120,11 +121,10 @@ def main(args=None):
     node.trigger_activate()
     try:
         rclpy.spin(node)
+    except KeyboardInterrupt:
+        node.get_logger().info('Keyboard Interrupt (SIGINT)')
     except Exception as e:
-        if e == KeyboardInterrupt:
-            node.get_logger().info('Keyboard Interrupt (SIGINT)')
-        else:
-            node.get_logger().error(e)
+        node.get_logger().error(e)
     finally:
         node.destroy_node()
 
