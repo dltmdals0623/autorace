@@ -16,7 +16,7 @@ Y_MIN = np.array([  20, 99, 144])
 Y_MAX = np.array([  280, 241, 254])
 
 W_MIN = np.array([  0, 0, 181])
-W_MAX = np.array([  180, 40, 255])
+W_MAX = np.array([  179, 40, 255])
 
 LIMIT_U = 0.5
 
@@ -93,6 +93,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 dst = cv2.GaussianBlur(src,(0,0),2)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
+                self.frame=dst
 
                 self.lineL = cv2.inRange(hsv, W_MIN, W_MAX)
                 self.lineR = cv2.inRange(hsv, Y_MIN, Y_MAX)
@@ -106,11 +107,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if contR: hullR = cv2.convexHull(contR[0])
 
                 if self.direction == 'left':
-                    if hullL is None: center=-1
-                    else: center = tr.cal_contour_moment_point(hullL)[0] +160
+                    center = -1 if hullL is None else tr.cal_contour_moment_point(hullL)[0] + cam_w//4
                 else:
-                    if hullR is None: center=-1
-                    else: center = tr.cal_contour_moment_point(hullR)[0] -160
+                    center = -1 if hullR is None else tr.cal_contour_moment_point(hullR)[0] - cam_w//4
                 # print(center,end=' | ')
 
                 self.drive(center)
@@ -119,10 +118,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (255,255,255),3)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),3)
 
-                self.frame=dst
 
-            except CvBridgeError as e:  #type:ignore
-                self.get_logger().error(e)
+            except Exception as e:
+                self.get_logger().error(str(e))
 
     def gui_callback(self):
         if self.frame is not None:
@@ -141,14 +139,15 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
         try:
             if center != -1:
-                offset = (320-center)/200
-                self.twist_stamped.twist.linear.x = 0.18-(offset/10)
+                offset = (320 - center) / 200
+                offset = max(min(offset, 1.0), -1.0)                      # offset 자체를 먼저 제한
+                self.twist_stamped.twist.linear.x = max(0.05, 0.18 - abs(offset) / 10)   # abs, 최저/최고 제한
                 self.twist_stamped.twist.linear.y = 0.0
                 self.twist_stamped.twist.linear.z = 0.0
 
                 self.twist_stamped.twist.angular.x = 0.0
                 self.twist_stamped.twist.angular.y = 0.0
-                self.twist_stamped.twist.angular.z = min(max(float(offset),-2.0),2.0)
+                self.twist_stamped.twist.angular.z = float(offset)         # 필요하면 ±1.0 정도로 낮게
                 self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
                 
             else:
@@ -161,7 +160,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.z = 0.0
 
         except Exception as e:
-            self.get_logger().error(e)
+            self.get_logger().error(str(e))
             self.twist_stamped.twist.linear.x = 0.0
             self.twist_stamped.twist.linear.y = 0.0
             self.twist_stamped.twist.linear.z = 0.0
