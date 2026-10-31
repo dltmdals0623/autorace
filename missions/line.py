@@ -137,6 +137,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def drive(self, center):
         if center != -1:
+            self.twist_stamped.header.stamp = self.get_clock().now().to_msg()
             try:
                 offset = (320-center)/200
                 self.twist_stamped.twist.linear.x = 0.18-(offset/10)
@@ -158,7 +159,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = 0.0
             finally:
-                self.twist_stamped.header.stamp = self.get_clock().now().to_msg()
                 self.cmd_vel_publisher.publish(self.twist_stamped)
 
     def check_direction(self, msg):
