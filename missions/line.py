@@ -88,7 +88,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         if self.activate == True and self.line == 'play':
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
-                print('\rCamera is ON',end=' | ')
+                # print('\rCamera is ON',end=' | ')
                 cam_h, cam_w = src.shape[:2]
                 dst = cv2.GaussianBlur(src,(0,0),2)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
@@ -111,7 +111,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 else:
                     if hullR is None: center=-1
                     else: center = tr.cal_contour_moment_point(hullR)[0] -160
-                print(center,end=' | ')
+                # print(center,end=' | ')
 
                 self.drive(center)
 
@@ -147,7 +147,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.twist_stamped.twist.angular.y = 0.0
                 self.twist_stamped.twist.angular.z = min(max(float(offset),-2.0),2.0)
                 self.cmd_vel_publisher.publish(self.twist_stamped)
-                self.get_logger().info(f'Ang: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}')
+                self.get_logger().info(f'\rAng: {min(max(offset,-2),2)}\tLin: {0.18-(offset/10)}',end='')
             except Exception as e:
                 self.get_logger().error(e)
                 self.twist_stamped.twist.linear.x = 0.0
