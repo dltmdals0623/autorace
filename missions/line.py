@@ -18,7 +18,7 @@ W_MIN = np.array([  0, 0, 181])
 W_MAX = np.array([  179, 40, 255])
 
 LIMIT_U = 0.6
-LIMIT_D = 0.25
+LIMIT_D = 0.75
 
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
