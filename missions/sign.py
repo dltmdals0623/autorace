@@ -14,7 +14,8 @@ from collections import deque, Counter
 SIZE = 200                       # ROI 정규화 크기
 VIEW = 360                       # 시각화 패널 크기
 GREEN, RED, YELLOW = (0, 255, 0), (0, 0, 255), (0, 255, 255)
-
+MIN_B = (104, 142, 129)
+MAX_B = (120, 255, 224)
 VOTE_N = 7                       # 다수결에 쓰는 최근 프레임 수
 VOTE_OK = 5                      # 이 횟수 이상 같은 결과가 나오면 확정
 
@@ -22,7 +23,7 @@ SIGN_TO_DIRECTION = {'RIGHT': 'right', 'LEFT': 'left'}
 
 def detect_sign(frame):
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-    mask = cv2.inRange(hsv, (100, 120, 50), (130, 255, 255))
+    mask = cv2.inRange(hsv, )
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 
     rects = tr.extract_rects(mask, min_area=1500, min_w=40, min_h=40)
