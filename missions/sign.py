@@ -23,7 +23,7 @@ SIGN_TO_DIRECTION = {'RIGHT': 'right', 'LEFT': 'left'}
 
 def detect_sign(frame):
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-    mask = cv2.inRange(hsv, )
+    mask = cv2.inRange(hsv, MIN_B,MAX_B)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 
     rects = tr.extract_rects(mask, min_area=1500, min_w=40, min_h=40)
