@@ -65,9 +65,9 @@ def by_centroid(roi):
     return ("RIGHT" if cx < half else "LEFT"), vis
 
 
-class SignDetector(LifecycleNode):  #라이프사이클 노드 정의
+class interSection(LifecycleNode):  #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
-        super().__init__('sign')
+        super().__init__('interSection')
         self.get_logger().info('Lifecycle node created.')
         self.activate = False
         self.canvas = None
@@ -179,7 +179,7 @@ class SignDetector(LifecycleNode):  #라이프사이클 노드 정의
 
 def main(args=None):
     rclpy.init(args=args)
-    node = SignDetector()
+    node = interSection()
     node.trigger_configure()
     node.trigger_activate()
     try:
