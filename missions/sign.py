@@ -11,13 +11,13 @@ import cv2
 from collections import deque, Counter
 
 
-SIZE = 200                       # ROI 정규화 크기
-VIEW = 360                       # 시각화 패널 크기
+SIZE = 200
+VIEW = 360
 GREEN, RED, YELLOW = (0, 255, 0), (0, 0, 255), (0, 255, 255)
-MIN_B = (104, 142, 129)
-MAX_B = (120, 255, 224)
-VOTE_N = 7                       # 다수결에 쓰는 최근 프레임 수
-VOTE_OK = 5                      # 이 횟수 이상 같은 결과가 나오면 확정
+MIN_B = np.array([104, 142, 129])
+MAX_B = np.array([130, 255, 224])
+VOTE_N = 7
+VOTE_OK = 5
 
 SIGN_TO_DIRECTION = {'RIGHT': 'right', 'LEFT': 'left'}
 
