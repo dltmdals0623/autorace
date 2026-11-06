@@ -20,23 +20,13 @@ VOTE_OK = 5                      # 이 횟수 이상 같은 결과가 나오면 
 
 SIGN_TO_DIRECTION = {'RIGHT': 'right', 'LEFT': 'left'}
 
-
-def put(img, text, org, color=(255, 255, 255), scale=0.5):
-    cv2.putText(img, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), 3)
-    cv2.putText(img, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1)
-
-
-# ---------------------------------------------------------------- 표지판 감지
-def blue_mask(frame):
+def detect_sign(frame):
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, (100, 120, 50), (130, 255, 255))
-    return cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 
-
-def detect_sign(frame):
-    """파란 원형 표지판의 사각형(x,y,w,h) 반환. 없으면 None"""
-    rects = tr.extract_rects(blue_mask(frame), min_area=1500, min_w=40, min_h=40)
-    rects = [r for r in rects if 0.8 < r[2] / r[3] < 1.25]   # 거의 정사각형만
+    rects = tr.extract_rects(mask, min_area=1500, min_w=40, min_h=40)
+    rects = [r for r in rects if 0.8 < r[2] / r[3] < 1.25]
     rects = tr.sort_rect_size(rects)
     return rects[0] if rects else None
 
@@ -47,7 +37,6 @@ def crop_sign(frame, rect):
 
 
 def arrow_mask(roi):
-    """원 내부의 흰색(화살표) 마스크 (SIZE x SIZE)"""
     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
     white = cv2.inRange(hsv, (0, 0, 170), (180, 70, 255))
     circle = np.zeros((SIZE, SIZE), np.uint8)
@@ -57,8 +46,6 @@ def arrow_mask(roi):
 
 # ---------------------------------------------------------------- 좌/우 구별
 def by_centroid(roi):
-    """화살표 '하단 절반'의 무게중심 x vs 중앙선. 왼쪽이면 우회전
-    반환: (결과 'RIGHT'/'LEFT'/None, 시각화 패널)"""
     half = SIZE // 2
     vis = (roi * 0.45).astype(np.uint8)
     mask = arrow_mask(roi)
@@ -75,13 +62,12 @@ def by_centroid(roi):
     cx, cy = int(cx), int(cy)
     cv2.circle(vis, (cx, cy + half), 6, RED, -1)
     cv2.arrowedLine(vis, (half, cy + half), (cx, cy + half), RED, 2)
-    put(vis, f"cx={cx} (center={half})", (5, 15))
     return ("RIGHT" if cx < half else "LEFT"), vis
 
 
 class SignDetector(LifecycleNode):  #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
-        super().__init__('signDetector')
+        super().__init__('sign')
         self.get_logger().info('Lifecycle node created.')
         self.activate = False
         self.canvas = None
@@ -152,18 +138,17 @@ class SignDetector(LifecycleNode):  #라이프사이클 노드 정의
             if rect is None:
                 self.votes.clear()
                 panel = np.zeros((SIZE, SIZE, 3), np.uint8)
-                put(panel, "no sign", (60, 100))
             else:
-                res, panel = by_centroid(crop_sign(frame, rect))    # 좌/우 구별
+                x, y, w, h = rect
+                re = cv2.resize(frame[y:y + h, x:x + w], (SIZE, SIZE))
+                res, panel = by_centroid(re)    # 좌/우 구별
                 if res:
                     self.votes.append(res)
                 final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
                 x, y, w, h = rect
                 cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
                 cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
-                put(canvas, f"{final}", (x, max(y - 10, 20)), GREEN, 0.8)
 
-                # 최근 VOTE_N프레임 중 VOTE_OK번 이상 같으면 확정 -> 발행 후 종료
                 if final and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK:
                     direction = SIGN_TO_DIRECTION[final]
                     self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
