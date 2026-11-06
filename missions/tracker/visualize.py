@@ -1,7 +1,7 @@
 import numpy as np
 import cv2
 
-from contour import *
+from .contour import *
 
 def overlay_contours(src ,line_hulls, idx, bgr=(255,255,255),lineobj=0):
     if line_hulls:
