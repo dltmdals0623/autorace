@@ -5,7 +5,7 @@ from rclpy.lifecycle import State, TransitionCallbackReturn         #type: ignor
 from std_msgs.msg import String                                     #type: ignore
 from sensor_msgs.msg import CompressedImage                         #type: ignore
 from cv_bridge import CvBridge, CvBridgeError                       #type: ignore
-import tracker as tr
+from . import tracker as tr
 import numpy as np
 import cv2
 from rclpy.lifecycle import State, TransitionCallbackReturn   #type: ignore

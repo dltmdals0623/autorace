@@ -6,7 +6,7 @@ from std_msgs.msg import String                                     #type: ignor
 from sensor_msgs.msg import CompressedImage                         #type: ignore
 from cv_bridge import CvBridge                                      #type: ignore
 from geometry_msgs.msg import TwistStamped                          #type: ignore
-import tracker as tr
+from . import tracker as tr
 import numpy as np
 import cv2
 
