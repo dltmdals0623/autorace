@@ -29,7 +29,7 @@ def detect_sign(frame):
     rects = tr.extract_rects(mask, min_area=1500, min_w=40, min_h=40)
     rects = [r for r in rects if 0.8 < r[2] / r[3] < 1.25]
     rects = tr.sort_rect_size(rects)
-    return rects[0] if rects else None
+    return [rects[0],mask] if rects else [None,mask]
 
 
 def crop_sign(frame, rect):
@@ -135,7 +135,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
             try:
                 frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 canvas = frame.copy()
-                rect = detect_sign(frame)                               # 표지판 감지
+                rect,mask = detect_sign(frame)                               # 표지판 감지
 
                 if rect is None:
                     self.votes.clear()
@@ -148,8 +148,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                         self.votes.append(res)
                     final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
                     x, y, w, h = rect
-                    cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
-                    cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
+                    # cv2.rectangle(canvas, (x, y), (x + w, y + h), 1, 2)
+                    # cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), 1, 1)
 
                     if final and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK:
                         direction = SIGN_TO_DIRECTION[final]
@@ -157,7 +157,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                         self.direction_publisher.publish(String(data=direction))
                         return
 
-                self.canvas = canvas
+                self.canvas = mask
                 self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
 
             except Exception as e:
@@ -166,8 +166,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
     def gui_callback(self):
         if not self.activate:
             return
-        # if self.canvas is not None:
-        #     cv2.imshow('camera', self.canvas)       # 카메라 + 판정
+        if self.canvas is not None:
+            cv2.imshow('camera', self.canvas)       # 카메라 + 판정
         if self.panel is not None:
             cv2.imshow('centroid', self.panel)      # 판단 근거
 
