@@ -41,7 +41,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
         self.cv_bridge = CvBridge()
 
-        self.direction = 'right'
+        self.direction = 'both'
         self.line = 'stop'
         self.lineL,self.lineR = None,None
         
@@ -196,7 +196,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         msg.twist.angular.x = 0.0
         msg.twist.angular.y = 0.0
         msg.twist.angular.z = float(max(-2.84, min(2.84, ang)))
-        self.get_logger().info(f'Ang: {ang:.2f}\tLin: {lin:.2f}')
+        self.get_logger().info(f'Ang: {ang:.2f}\tLin: {lin:.2f} Dir: {self.direction}')
         self.cmd_vel_publisher.publish(msg)
 
 
