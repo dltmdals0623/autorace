@@ -107,10 +107,35 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
                 if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
+                lane_half = cam_w//2 - 200
+
+                ptL, ptR = None, None
+                if hullL is not None:
+                    x, y = tr.cal_contour_moment_point(hullL)
+                    ptL = (x, y)
+                if hullR is not None:
+                    x, y = tr.cal_contour_moment_point(hullR)
+                    ptR = (x, y)
+
                 if self.direction == 'left':
-                    center = -1 if hullL is None else tr.cal_contour_moment_point(hullL)[0] + (cam_w//2-200)
+                    use_L, use_R = True, False
+                elif self.direction == 'right':
+                    use_L, use_R = False, True
                 else:
-                    center = -1 if hullR is None else tr.cal_contour_moment_point(hullR)[0] - (cam_w//2-200)
+                    use_L, use_R = True, True
+
+                tgt_pt = None
+                if use_L and use_R and ptL is not None and ptR is not None:
+                    center = (ptL[0] + ptR[0]) / 2
+                    tgt_pt = (int(center), int((ptL[1] + ptR[1]) / 2))
+                elif use_L and ptL is not None:
+                    center = ptL[0] + lane_half
+                    tgt_pt = (int(center), ptL[1])
+                elif use_R and ptR is not None:
+                    center = ptR[0] - lane_half
+                    tgt_pt = (int(center), ptR[1])
+                else:
+                    center = -1
 
                 self.cal_offset(center)
 
@@ -121,16 +146,11 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if hullL is not None: cv2.drawContours(dst, [hullL], -1, (  0,255,255), 2)
                 if hullR is not None: cv2.drawContours(dst, [hullR], -1, (255,255,255), 2)
 
-                tgt_hull = hullL if self.direction == 'left' else hullR
-                if tgt_hull is not None:
-                    cv2.drawContours(dst, [tgt_hull], -1, (0,0,255), 2)
-                    cy = tr.cal_contour_moment_point(tgt_hull)[1]
-                    cv2.circle(dst, (int(center), cy), 8, (0,0,255), -1)
-                    cv2.line(dst, (cam_w//2,cam_h),(int(center), cy), (0,0,255), 3)
+                if tgt_pt is not None:
+                    cv2.circle(dst, tgt_pt, 8, (0,0,255), -1)
+                    cv2.line(dst, (cam_w//2,cam_h), tgt_pt, (0,0,255), 3)
 
                 cv2.line(dst, (cam_w//2, int(cam_h*LIMIT_U)), (cam_w//2, cam_h), (255,0,0), 2)
-
-
 
             except Exception as e:
                 self.get_logger().error(str(e))
@@ -154,6 +174,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             if center != -1:
                 half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
                 offset = (half_w - center) / 300.0
+                offset = int((offset*abs(offset)**1.7)*3)
                 offset = max(min(offset, 1.0), -1.0)
                 lin = max(0.01, 0.15 - abs(offset) / 10)
                 ang = float(offset/2)
