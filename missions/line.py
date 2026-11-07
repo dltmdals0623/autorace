@@ -174,8 +174,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             if center != -1:
                 half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
                 offset = (half_w - center) / 300.0
-                offset = max(min((offset*abs(offset)**1.7)*3, 1.0), -1.0)
-                # offset = int((offset*abs(offset)**1.7)*3)
+                offset = max(min(offset, 1.0), -1.0)
                 lin = max(0.01, 0.15 - abs(offset) / 10)
                 ang = float(offset/2)
 
