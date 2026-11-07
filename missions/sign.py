@@ -74,6 +74,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.canvas = None
         self.panel = None
         self.line = False
+        self.sent=0
         self.votes = deque(maxlen=VOTE_N)
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
@@ -149,7 +150,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                     if res:
                         self.votes.append(res)
                     final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
-                    x, y, w, h = rect
+                    # x, y, w, h = rect
                     # cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
                     # cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
 
