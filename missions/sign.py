@@ -177,6 +177,11 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
             self.get_logger().info('Keyboard Interrupt (SIGINT)')
             rclpy.shutdown()
 
+    def check_line(self, msg):
+        self.line = msg.data
+        self.drive(0,0)
+        self.get_logger().info(f'/line_motor_state: {msg.data}')
+
 
 def main(args=None):
     rclpy.init(args=args)
