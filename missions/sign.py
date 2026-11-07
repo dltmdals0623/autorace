@@ -15,7 +15,7 @@ SIZE = 200
 VIEW = 360
 GREEN, RED, YELLOW = (0, 255, 0), (0, 0, 255), (0, 255, 255)
 MIN_B = np.array([104, 135, 88])
-MAX_B = np.array([120, 255, 224])
+MAX_B = np.array([120, 255, 255])
 VOTE_N = 7
 VOTE_OK = 5
 
@@ -39,7 +39,7 @@ def crop_sign(frame, rect):
 
 def arrow_mask(roi):
     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-    white = cv2.inRange(hsv, (0, 0, 150), (180, 150, 255))
+    white = cv2.inRange(hsv, (0, 0, 120), (180, 150, 255))
     circle = np.zeros((SIZE, SIZE), np.uint8)
     cv2.circle(circle, (SIZE // 2, SIZE // 2), int(SIZE * 0.42), 255, -1)
     return cv2.bitwise_and(white, circle)
