@@ -131,7 +131,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         return super().on_shutdown(state)
 
     def img_callback(self, img):
-        if self.activate == True:
+        if self.activate == True and self.line == 'play':
             try:
                 frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 canvas = frame.copy()
