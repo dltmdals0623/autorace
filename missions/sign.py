@@ -73,6 +73,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.activate = False
         self.canvas = None
         self.panel = None
+        self.line = False
         self.votes = deque(maxlen=VOTE_N)
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
