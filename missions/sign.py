@@ -27,7 +27,7 @@ def detect_sign(frame):
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 
     rects = tr.extract_rects(mask, min_area=500, min_w=40, min_h=40)
-    rects = [r for r in rects if 0.8 < r[2] / r[3] < 1.25]
+    # rects = [r for r in rects if 0.8 < r[2] / r[3] < 1.25]
     rects = tr.sort_rect_size(rects)
     return [rects[0],mask] if rects else [None,mask]
 
