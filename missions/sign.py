@@ -129,40 +129,39 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         return super().on_shutdown(state)
 
     def img_callback(self, img):
-        if not self.activate:
-            return
-        try:
-            frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
-            canvas = frame.copy()
-            rect = detect_sign(frame)                               # 표지판 감지
+        if self.activate == True and self.line == 'play':
+            try:
+                frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
+                canvas = frame.copy()
+                rect = detect_sign(frame)                               # 표지판 감지
 
-            if rect is None:
-                self.votes.clear()
-                panel = np.zeros((SIZE, SIZE, 3), np.uint8)
-            else:
-                x, y, w, h = rect
-                re = cv2.resize(frame[y:y + h, x:x + w], (SIZE, SIZE))
-                res, panel = by_centroid(re)    # 좌/우 구별
-                if res:
-                    self.votes.append(res)
-                final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
-                x, y, w, h = rect
-                cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
-                cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
+                if rect is None:
+                    self.votes.clear()
+                    panel = np.zeros((SIZE, SIZE, 3), np.uint8)
+                else:
+                    x, y, w, h = rect
+                    re = cv2.resize(frame[y:y + h, x:x + w], (SIZE, SIZE))
+                    res, panel = by_centroid(re)    # 좌/우 구별
+                    if res:
+                        self.votes.append(res)
+                    final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
+                    x, y, w, h = rect
+                    cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
+                    cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
 
-                if final and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK:
-                    direction = SIGN_TO_DIRECTION[final]
-                    self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
-                    self.direction_publisher.publish(String(data=direction))
-                    self.activate = False
-                    self.trigger_deactivate()
-                    return
+                    if final and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK:
+                        direction = SIGN_TO_DIRECTION[final]
+                        self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
+                        self.direction_publisher.publish(String(data=direction))
+                        self.activate = False
+                        self.trigger_deactivate()
+                        return
 
-            self.canvas = canvas
-            self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
+                self.canvas = canvas
+                self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
 
-        except Exception as e:
-            self.get_logger().error(str(e))
+            except Exception as e:
+                self.get_logger().error(str(e))
 
     def gui_callback(self):
         if not self.activate:
