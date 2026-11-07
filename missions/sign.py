@@ -131,7 +131,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         return super().on_shutdown(state)
 
     def img_callback(self, img):
-        if self.activate == True and self.line == 'play':
+        if self.activate == True:
             try:
                 frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 canvas = frame.copy()
@@ -156,7 +156,6 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                         self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
                         self.direction_publisher.publish(String(data=direction))
                         self.activate = False
-                        self.trigger_deactivate()
                         return
 
                 self.canvas = canvas
@@ -186,8 +185,6 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
 def main(args=None):
     rclpy.init(args=args)
     node = interSection()
-    node.trigger_configure()
-    node.trigger_activate()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:

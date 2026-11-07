@@ -120,8 +120,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 def main(args=None):
     rclpy.init(args=args)
     node = LineTracing()
-    node.trigger_configure()
-    node.trigger_activate()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
