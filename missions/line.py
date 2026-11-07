@@ -17,6 +17,13 @@ Y_MAX = np.array([  31, 241, 255])
 W_MIN = np.array([  0, 0, 181])
 W_MAX = np.array([  180, 40, 255])
 
+# 주행 튜닝 기본값 (트랙바로 실시간 조정)
+OFFSET_DIV = 350.0   # offset = (half_w - center) / OFFSET_DIV
+LIN_BASE   = 0.15    # lin = max(0.01, LIN_BASE - abs(offset) / LIN_DIV)
+LIN_DIV    = 12.0
+ANG_DIV    = 3.5     # ang = offset / ANG_DIV
+TB_WIN     = 'tuning'
+
 LIMIT_U = 0.7
 LIMIT_D = 0.99
 
@@ -27,6 +34,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Lifecycle node created.')
         self.activate = False
         self.frame=None
+        self.tb_on = False
+        self.p = dict(offset_div=OFFSET_DIV, lin_base=LIN_BASE, lin_div=LIN_DIV, ang_div=ANG_DIV)
         
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -63,6 +72,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.activate = False
         self.cmd_vel_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
+        self.tb_on = False
         
         self.get_logger().info('Deactivating Complete')
         return super().on_deactivate(state)
@@ -162,21 +172,67 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 # cv2.imshow('white',self.lineR)
                 # cv2.imshow('yellow',self.lineL)
 
+            # line == play 일 때만 트랙바 창 표시
+            if self.line == 'play':
+                if not self.tb_on:
+                    self.create_trackbars()
+                self.draw_tuning_panel()
+            elif self.tb_on:
+                self.close_trackbars()
+
             key=cv2.waitKey(1)
             if key == ord('q'):
                 self.drive(0,0)
                 self.get_logger().info('Keyboard Interrupt (SIGINT)')
                 rclpy.shutdown()
 
+    # ---------------- 트랙바 ----------------
+    def create_trackbars(self):
+        cv2.namedWindow(TB_WIN, cv2.WINDOW_AUTOSIZE)
+        # (이름, 현재값, 최대값, 배율)  실제값 = 슬라이더값 * 배율
+        specs = [
+            ('offset_div x1',    self.p['offset_div'],1000, 1.0,  'offset_div', 50.0), # 마지막: 실제값 최소
+            ('lin_base x0.01',   self.p['lin_base'] / 0.01,   22, 0.01, 'lin_base',    0.0),
+            ('lin_div x0.5',     self.p['lin_div'] / 0.5,    100, 0.5,  'lin_div',     1.0),
+            ('ang_div x0.1',     self.p['ang_div'] / 0.1,    100, 0.1,  'ang_div',     0.5),
+        ]
+        for name, init, vmax, scale, key, vmin in specs:
+            cv2.createTrackbar(name, TB_WIN, int(round(init)), vmax, self.make_tb_cb(key, scale, vmin))
+        self.tb_on = True
+
+    def make_tb_cb(self, key, scale, vmin):
+        def cb(v):
+            self.p[key] = max(v * scale, vmin)   # vmin: 실제 단위의 최소값(0 나눗셈 방지)
+        return cb
+
+    def draw_tuning_panel(self):
+        img = np.zeros((130, 420, 3), np.uint8)
+        lines = [
+            f"offset=(half_w-center)/{self.p['offset_div']:.0f}",
+            f"lin=max(0.01, {self.p['lin_base']:.2f}-|offset|/{self.p['lin_div']:.1f})",
+            f"ang=offset/{self.p['ang_div']:.1f}",
+            "q: quit",
+        ]
+        for i, t in enumerate(lines):
+            cv2.putText(img, t, (10, 28 + i * 28), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
+        cv2.imshow(TB_WIN, img)
+
+    def close_trackbars(self):
+        try:
+            cv2.destroyWindow(TB_WIN)
+        except cv2.error:
+            pass
+        self.tb_on = False
+
     def cal_offset(self, center):
         lin, ang = 0.0, 0.0
         try:
             if center != -1:
                 half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
-                offset = (half_w - center) / 350.0
+                offset = (half_w - center) / max(self.p['offset_div'], 1.0)
                 offset = max(min(offset, 1.0), -1.0)
-                lin = max(0.01, 0.15 - abs(offset) / 12)
-                ang = float(offset/3.5)
+                lin = max(0.01, self.p['lin_base'] - abs(offset) / max(self.p['lin_div'], 0.1))
+                ang = float(offset / max(self.p['ang_div'], 0.1))
 
         except Exception as e:
             self.get_logger().error(str(e))
