@@ -94,8 +94,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if len(greengreen) != 0 and self.standBy == True:
                     self.get_logger().info("START Driving")
                     self.line_motor_publisher.publish(String(data="play"))
-                    self.activate = False
-                    self.trigger_deactivate()
+                    self.standBy=False
+
 
                 self.frame=dst
 
