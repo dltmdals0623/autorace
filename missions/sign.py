@@ -18,6 +18,7 @@ MIN_B = np.array([104, 135, 88])
 MAX_B = np.array([120, 255, 255])
 VOTE_N = 7
 VOTE_OK = 5
+MISS_N=8
 
 SIGN_TO_DIRECTION = {'RIGHT': 'right', 'LEFT': 'left'}
 
@@ -136,34 +137,35 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
             try:
                 frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 # canvas = frame.copy()
-                rect,mask = detect_sign(frame)                               # 표지판 감지
+                rect, mask = detect_sign(frame)                               # 표지판 감지
 
                 if rect is None:
                     self.votes.clear()
-                    if self.sent:                                       # 표지판이 사라지면 재판정 가능
+                    self.miss += 1
+                    if self.sent and self.miss >= MISS_N:               # 일정 프레임 연속으로 안 보이면 초기화
                         self.get_logger().info('Sign disappeared -> reset')
-                        self.sent = False
-                        self.sent_text = ''
+                        self.sent, self.last_dir = False, None
                     panel = np.zeros((SIZE, SIZE, 3), np.uint8)
                 else:
+                    self.miss = 0
                     res, panel = by_centroid(crop_sign(frame, rect))    # 좌/우 구별
                     if res:
                         self.votes.append(res)
                     final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
-                    # x, y, w, h = rect
+                    x, y, w, h = rect
                     # cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
                     # cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
 
                     # 최근 VOTE_N프레임 중 VOTE_OK번 이상 같으면 확정 -> 1회만 발행 (노드는 계속 동작)
-                    if (final and not self.sent and len(self.votes) == VOTE_N
-                            and Counter(self.votes)[final] >= VOTE_OK):
+                    if final and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK:
                         direction = SIGN_TO_DIRECTION[final]
-                        self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
-                        self.direction_publisher.publish(String(data=direction))
-                        self.sent = True
-                        self.sent_text = f'SENT: {direction}'
+                        if (not self.sent) or direction != self.last_dir:   # 처음이거나 방향이 바뀌었을 때만 발행
+                            self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
+                            self.direction_publisher.publish(String(data=direction))
+                            self.sent, self.last_dir = True, direction
+                            self.sent_text = f'SENT: {direction}'
 
-                self.canvas = mask
+                # self.canvas = mask
                 self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
 
             except Exception as e:
@@ -172,8 +174,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
     def gui_callback(self):
         if not self.activate:
             return
-        if self.canvas is not None:
-            cv2.imshow('camera', self.canvas)       # 카메라 + 판정
+        # if self.canvas is not None:
+        #     cv2.imshow('camera', self.canvas)       # 카메라 + 판정
         if self.panel is not None:
             cv2.imshow('centroid', self.panel)      # 판단 근거
 

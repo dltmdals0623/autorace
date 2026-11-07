@@ -159,8 +159,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         if self.activate == True:
             if self.frame is not None:
                 cv2.imshow('dst',self.frame)
-                cv2.imshow('white',self.lineR)
-                cv2.imshow('yellow',self.lineL)
+                # cv2.imshow('white',self.lineR)
+                # cv2.imshow('yellow',self.lineL)
 
             key=cv2.waitKey(1)
             if key == ord('q'):
