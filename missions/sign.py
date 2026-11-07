@@ -14,8 +14,8 @@ from collections import deque, Counter
 SIZE = 200
 VIEW = 360
 GREEN, RED, YELLOW = (0, 255, 0), (0, 0, 255), (0, 255, 255)
-MIN_B = np.array([104, 142, 129])
-MAX_B = np.array([130, 255, 224])
+MIN_B = np.array([104, 135, 88])
+MAX_B = np.array([120, 255, 224])
 VOTE_N = 7
 VOTE_OK = 5
 
@@ -167,8 +167,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
     def gui_callback(self):
         if not self.activate:
             return
-        if self.canvas is not None:
-            cv2.imshow('camera', self.canvas)       # 카메라 + 판정
+        # if self.canvas is not None:
+        #     cv2.imshow('camera', self.canvas)       # 카메라 + 판정
         if self.panel is not None:
             cv2.imshow('centroid', self.panel)      # 판단 근거
 

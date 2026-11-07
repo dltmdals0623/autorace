@@ -31,7 +31,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
         self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
-        self.gui_timer = self.create_timer(0.03, self.gui_callback)
+        # self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
         self.cv_bridge = CvBridge()
         self.frame=None
@@ -79,7 +79,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         if self.activate == True:
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
-                cam_h, cam_w = src.shape[:2]
                 dst = cv2.GaussianBlur(src,(0,0),2)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
 
@@ -102,17 +101,17 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             except CvBridgeError as e:  #type:ignore
                 self.get_logger().error(str(e))
 
-    def gui_callback(self):
-        if self.activate == True:
-            if self.frame is not None:
-                cv2.imshow('dst',self.frame)
-                cv2.imshow('red',self.red)
-                cv2.imshow('green',self.green)
+    # def gui_callback(self):
+    #     if self.activate == True:
+    #         if self.frame is not None:
+    #             cv2.imshow('dst',self.frame)
+    #             cv2.imshow('red',self.red)
+    #             cv2.imshow('green',self.green)
     
-            key=cv2.waitKey(1)
-            if key == ord('q'):
-                self.get_logger().info('Keyboard Interrupt (SIGINT)')
-                rclpy.shutdown()
+    #         key=cv2.waitKey(1)
+    #         if key == ord('q'):
+    #             self.get_logger().info('Keyboard Interrupt (SIGINT)')
+    #             rclpy.shutdown()
 
 
 

@@ -78,7 +78,7 @@ class MissionCore(Node):
         for key in ('line', 'sign', 'traffic'):
             if not self.ensure(key, 'active'):
                 return False
-        self.get_logger().info('시작 완료: traffic 이 초록불을 기다리는 중')
+        self.get_logger().info('시작 완료')
         return True
 
     def on_line_state(self, msg):
