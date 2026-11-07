@@ -81,7 +81,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.direction_publisher = self.create_lifecycle_publisher(String, '/direction', self.qos_profile)   #추적할 라인 방향 발행
-        self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
+        self.line_motor_subscriber = self.create_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
         self.cv_bridge = CvBridge()
