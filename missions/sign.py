@@ -90,6 +90,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.cv_bridge = CvBridge()
         self.canvas = None
         self.panel = None
+        self.miss = 0
         self.votes.clear()
 
         self.get_logger().info('Configuring Complete')
