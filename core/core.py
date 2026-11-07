@@ -75,7 +75,7 @@ class MissionCore(Node):
         for key in ('line', 'sign', 'traffic'):
             if not self.ensure(key, 'inactive'):
                 return False
-        for key in ('line', 'traffic'):
+        for key in ('line', 'sign', 'traffic'):
             if not self.ensure(key, 'active'):
                 return False
         self.get_logger().info('시작 완료: traffic 이 초록불을 기다리는 중')
