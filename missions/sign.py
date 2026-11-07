@@ -155,7 +155,6 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                         direction = SIGN_TO_DIRECTION[final]
                         self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
                         self.direction_publisher.publish(String(data=direction))
-                        self.activate = False
                         return
 
                 self.canvas = canvas
