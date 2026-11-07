@@ -84,8 +84,6 @@ class MissionCore(Node):
     def on_line_state(self, msg):
         if msg.data == 'play' and not self.sign_started:
             self.sign_started = True
-            self.get_logger().info("'play' 수신 -> sign activate")
-            self.activate_async('sign')
 
     def on_direction(self, msg):
         self.get_logger().info(f'/direction 수신: {msg.data}')
