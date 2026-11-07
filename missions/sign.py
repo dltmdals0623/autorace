@@ -139,24 +139,28 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
 
                 if rect is None:
                     self.votes.clear()
+                    if self.sent:                                       # 표지판이 사라지면 재판정 가능
+                        self.get_logger().info('Sign disappeared -> reset')
+                        self.sent = False
+                        self.sent_text = ''
                     panel = np.zeros((SIZE, SIZE, 3), np.uint8)
                 else:
-                    x, y, w, h = rect
-                    re = cv2.resize(frame[y:y + h, x:x + w], (SIZE, SIZE))
-                    res, panel = by_centroid(re)    # 좌/우 구별
+                    res, panel = by_centroid(crop_sign(frame, rect))    # 좌/우 구별
                     if res:
                         self.votes.append(res)
                     final = Counter(self.votes).most_common(1)[0][0] if self.votes else None
                     x, y, w, h = rect
-                    # cv2.rectangle(canvas, (x, y), (x + w, y + h), 1, 2)
-                    # cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), 1, 1)
+                    # cv2.rectangle(canvas, (x, y), (x + w, y + h), GREEN, 2)
+                    # cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), YELLOW, 1)
 
-                if (final and not self.sent and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK):
-                    direction = SIGN_TO_DIRECTION[final]
-                    self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
-                    self.direction_publisher.publish(String(data=direction))
-                    self.sent = True
-                    self.sent_text = f'SENT: {direction}'
+                    # 최근 VOTE_N프레임 중 VOTE_OK번 이상 같으면 확정 -> 1회만 발행 (노드는 계속 동작)
+                    if (final and not self.sent and len(self.votes) == VOTE_N
+                            and Counter(self.votes)[final] >= VOTE_OK):
+                        direction = SIGN_TO_DIRECTION[final]
+                        self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
+                        self.direction_publisher.publish(String(data=direction))
+                        self.sent = True
+                        self.sent_text = f'SENT: {direction}'
 
                 self.canvas = mask
                 self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
