@@ -151,11 +151,12 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                     # cv2.rectangle(canvas, (x, y), (x + w, y + h), 1, 2)
                     # cv2.rectangle(canvas, (x, y + h // 2), (x + w, y + h), 1, 1)
 
-                    if final and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK:
-                        direction = SIGN_TO_DIRECTION[final]
-                        self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
-                        self.direction_publisher.publish(String(data=direction))
-                        return
+                if (final and not self.sent and len(self.votes) == VOTE_N and Counter(self.votes)[final] >= VOTE_OK):
+                    direction = SIGN_TO_DIRECTION[final]
+                    self.get_logger().info(f'Sign: {final} -> /direction: {direction}')
+                    self.direction_publisher.publish(String(data=direction))
+                    self.sent = True
+                    self.sent_text = f'SENT: {direction}'
 
                 self.canvas = mask
                 self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
