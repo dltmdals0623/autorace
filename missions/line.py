@@ -17,8 +17,8 @@ Y_MAX = np.array([  31, 241, 255])
 W_MIN = np.array([  0, 0, 181])
 W_MAX = np.array([  180, 40, 255])
 
-LIMIT_U = 0.7
-LIMIT_D = 0.95
+LIMIT_U = 0.6
+LIMIT_D = 0.99
 
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
@@ -153,9 +153,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         try:
             if center != -1:
                 half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
-                offset = (half_w - center) / 400.0
+                offset = (half_w - center) / 300.0
                 offset = max(min(offset, 1.0), -1.0)
-                lin = max(0.01, 0.15 - abs(offset) / 20)
+                lin = max(0.01, 0.15 - abs(offset) / 10)
                 ang = float(offset/2)
                 
         except Exception as e:
