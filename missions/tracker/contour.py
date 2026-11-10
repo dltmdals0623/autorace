@@ -1,8 +1,6 @@
-import numpy as np
 import cv2
 
 from .calc_utils import *
-
 
 
 def extract_contours(mask, min_area=0):                                            #컨투어 검출 함수
@@ -24,11 +22,6 @@ def extract_approxPolyDP(mask, epsilon=0.005, min_area=1000):                   
 
 def sort_contour_area(contours):                            #컨투어 넓이순 정렬 함수
     return sorted(contours, key=cv2.contourArea, reverse=True)  #넓이 내림차순으로 정렬된 컨투어 리스트 리턴
-
-
-def sel_contour_distance_point(contour, pos, num=2):                            #컨투어 꼭짓점 선택 함수                                  ※np.array() 생략
-    pos = sorted(contour[:, 0, :], key=lambda p: distance(p, pos), reverse=True)    #컨투어의 꼭짓점을 기준점에서 가장 먼 순으로 정렬        ex) conture =[ [[0,0]], [[0,1]], [[0,2]] ] ->contour[:, 0, :] =[ [0,0], [0,1], [0,2] ]
-    return tuple(map(int, np.average(pos[:num], axis=0)))                           #앞쪽 좌표 num개의 x, y좌표끼리 평균을 계산한 값 리턴    ex)[[50,60],[70,80]] -> (60,70)
 
 
 def cal_contour_moment_point(contour):

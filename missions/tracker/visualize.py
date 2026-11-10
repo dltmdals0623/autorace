@@ -16,14 +16,12 @@ def overlay_contours(src ,line_hulls, idx, bgr=(255,255,255),lineobj=0):
     return src, None
 
 
-
 def vsl_contours(src ,line_hulls, idx, bgr=(255,255,255),lineobj=0):
     if line_hulls:
         for line_hull in line_hulls[:2]:
             cv2.drawContours(src, [line_hull], idx, bgr, -1)
         return vsl_mean(src,line_hulls,lineobj=lineobj)
     return src, None
-
 
 
 def vsl_mean(src, line_hulls, rad=7, bgr1=(255,127,127), bgr2=(0, 0, 255),lineobj=0):
