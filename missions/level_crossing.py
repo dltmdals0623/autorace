@@ -14,8 +14,8 @@ import cv2
 R_MIN = np.array([  0, 81,103])
 R_MAX = np.array([179,255,209])
 
-LIMIT_U = 0.7
-LIMIT_D = 0.99
+LIMIT_U = 0.3
+LIMIT_D = 0.6
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
@@ -90,10 +90,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
-                self.frame=dst
 
                 self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+10,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv,  np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
-                conts = tr.extract_contours(self.bar,3000)
+                conts = tr.extract_contours(self.bar,1000)
 
                 hulls = None
                 if conts: hulls = cv2.convexHull(tr.sort_contour_area(conts))
@@ -101,7 +100,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cx,cy=[],[]
                 if len(hulls) > 0:
                     for h in hulls:
-                        c = tr.cal_contour_moment_point(h)
+                        dst, c = tr.overlay_contours(dst, [h], -1, (  0,  0,255))
                         cx.append(c[0])
                         cy.append(c[1])
 
@@ -123,8 +122,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                         else:
                             self.detect_count += 1
 
-                    cv2.circle(src, (x1, cy[idx[0]]), 3, (0, 255,  0), -1)
-                    cv2.circle(src, (x2, cy[idx[1]]), 3, (0, 255,  0), -1)
+                    cv2.circle(dst, (x1, cy[idx[0]]), 3, (0, 255,  0), -1)
+                    cv2.circle(dst, (x2, cy[idx[1]]), 3, (0, 255,  0), -1)
 
                 elif self.bar_detected == True:
                     if self.detect_count == 9:
@@ -134,10 +133,12 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                         self.line_motor_publisher.publish(msg)
                     else:
                         self.detect_count += 1
-                    cv2.circle(src, (cx[idx[0]], cy[idx[0]]), 3, (0, 255,255), -1)
-                    cv2.circle(src, (cx[idx[1]], cy[idx[1]]), 3, (0, 255,255), -1)
-                cv2.circle(src, (cx[idx[2]], cy[idx[2]]), 3, (0, 255,255), -1)
-                cv2.circle(src, (cx[idx[3]], cy[idx[3]]), 3, (0, 255,255), -1)
+                    cv2.circle(dst, (cx[idx[0]], cy[idx[0]]), 3, (0, 255,255), -1)
+                    cv2.circle(dst, (cx[idx[1]], cy[idx[1]]), 3, (0, 255,255), -1)
+                cv2.circle(dst, (cx[idx[2]], cy[idx[2]]), 3, (0, 255,255), -1)
+                cv2.circle(dst, (cx[idx[3]], cy[idx[3]]), 3, (0, 255,255), -1)
+
+                self.frame=dst
 
 
             except Exception as e:

@@ -24,7 +24,7 @@ def vsl_contours(src ,line_hulls, idx, bgr=(255,255,255),lineobj=0):
     return src, None
 
 
-def vsl_mean(src, line_hulls, rad=7, bgr1=(255,127,127), bgr2=(0, 0, 255),lineobj=0):
+def vsl_mean(src, line_hulls, rad=5, bgr1=(255,127,127), bgr2=(0, 0, 255),lineobj=0):
     if line_hulls is None or all(h is None for h in line_hulls):
         return src, None
 
