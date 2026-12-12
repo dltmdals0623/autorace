@@ -75,6 +75,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.get_logger().info('Lifecycle node created.')
         self.activate = False
         self.sign_detected=False
+        self.red_detected=False
         self.canvas = None
         self.panel = None
         self.line = False
@@ -182,10 +183,12 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                 if self.sign_detected:
                     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
                     red = cv2.inRange(hsv, R_MIN, R_MAX)
-                    redred = tr.extract_contours(red,2000)
+                    redred = tr.extract_contours(red,3000)
                     if redred is not None:
-                        self.get_logger().info(f'Exit InterSection: {final} -> /direction: both')
+                        self.red_detected = True
                         self.direction_publisher.publish(String(data='both'))
+                        self.get_logger().info(f'Exit InterSection: {final} -> /direction: both')
+                    if self.red_detected == True and redred is None:
                         self.mission_state_publisher.publish(String(data="interSection"))
 
                 # self.canvas = mask
