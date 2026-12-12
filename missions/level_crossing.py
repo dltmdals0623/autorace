@@ -111,6 +111,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     self.get_logger().info(f'\rxdiff: {xdiff}')
                     if xdiff >= 40 and xdiff < 160:
                         self.bar_detected = True
+                        self.get_logger().info("bar detected")
                         msg = String()
                         msg.data = 'stop'
                         self.line_motor_publisher.publish(msg)
@@ -118,6 +119,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     elif self.bar_detected == True:
                         if self.detect_count == 9:
                             self.bar_detected = False
+                            self.get_logger().info("bar undetected")
                             msg = String()
                             msg.data = 'play'
                             self.line_motor_publisher.publish(msg)
@@ -130,6 +132,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 elif self.bar_detected == True:
                     if self.detect_count == 9:
                         self.bar_detected = False
+                        self.get_logger().info("bar undetected")
                         msg = String()
                         msg.data = 'play'
                         self.line_motor_publisher.publish(msg)
