@@ -187,7 +187,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                     if redred is not None:
                         self.red_detected = True
                         self.direction_publisher.publish(String(data='both'))
-                        self.get_logger().info(f'Exit InterSection: {final} -> /direction: both')
+                        self.get_logger().info(f'Exit InterSection: Mola -> /direction: both')
                     if self.red_detected == True and redred is None:
                         self.mission_state_publisher.publish(String(data="interSection"))
 
