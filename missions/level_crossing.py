@@ -107,8 +107,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 idx = sorted(range(len(cx)), key = lambda k: abs(cam_w//2 - cx[k]))
                 if len(idx) >= 2:
                     x1, x2 = cx[idx[0]], cx[idx[1]]
-                    self.get_logger().info(f'\r{xdiff}')
                     xdiff = abs(x1 - x2)
+                    self.get_logger().info(f'\rxdiff: {xdiff}')
                     if xdiff >= 40 and xdiff < 160:
                         self.bar_detected = True
                         msg = String()
