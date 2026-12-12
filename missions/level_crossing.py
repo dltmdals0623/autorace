@@ -11,11 +11,11 @@ import numpy as np
 import cv2
 
 
-R_MIN = np.array([  0,101,103])
+R_MIN = np.array([  0,131,103])
 R_MAX = np.array([179,255,209])
 
 LIMIT_U = 0.3
-LIMIT_D = 0.6
+LIMIT_D = 0.7
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
