@@ -30,6 +30,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
+        self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
         self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
         # self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
@@ -45,6 +46,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Activating...')
         self.activate = True
         self.line_motor_publisher.on_activate(state)
+        self.mission_state_publisher.on_activate(state)
+        
         self.get_logger().info('Activating Complete')
         return super().on_activate(state)
 
@@ -52,6 +55,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Deactivating...')
         self.activate = False
         self.line_motor_publisher.on_deactivate(state)
+        self.mission_state_publisher.on_deactivate(state)
+        
         cv2.destroyAllWindows()
         cv2.waitKey(1)
 
@@ -61,6 +66,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_cleanup(self, state: State):     #노드 초기화단계 전환
         self.get_logger().info('CleanUp...')
         self.destroy_publisher(self.line_motor_publisher)
+        self.destroy_publisher(self.mission_state_publisher)
 
         self.get_logger().info('CleanUp Complete')
         return super().on_cleanup(state)
@@ -69,6 +75,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Shutdowning...')
         self.activate = False
         self.destroy_publisher(self.line_motor_publisher)
+        self.destroy_publisher(self.mission_state_publisher)
+        
         cv2.destroyAllWindows()
         cv2.waitKey(1)
 

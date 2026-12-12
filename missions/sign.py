@@ -83,6 +83,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.qos_profile = QoSProfile(depth=1)
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
+        self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
         self.direction_publisher = self.create_lifecycle_publisher(String, '/direction', self.qos_profile)   #추적할 라인 방향 발행
         self.line_motor_subscriber = self.create_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
@@ -101,6 +102,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.votes.clear()
         self.activate = True
         self.direction_publisher.on_activate(state)
+        self.mission_state_publisher.on_activate(state)
+        
         self.get_logger().info('Activating Complete')
         return super().on_activate(state)
 
@@ -108,6 +111,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.get_logger().info('Deactivating...')
         self.activate = False
         self.direction_publisher.on_deactivate(state)
+        self.mission_state_publisher.on_deactivate(state)
+        
         self.canvas, self.panel = None, None
         cv2.destroyAllWindows()
         cv2.waitKey(1)
@@ -120,13 +125,16 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.destroy_timer(self.gui_timer)
         self.destroy_subscription(self.CompressedImage)
         self.destroy_publisher(self.direction_publisher)
-
+        self.destroy_publisher(self.mission_state_publisher)
+        
         self.get_logger().info('CleanUp Complete')
         return super().on_cleanup(state)
 
     def on_shutdown(self, state: State):    #노드 종료단계 전환
         self.get_logger().info('Shutdowning...')
         self.activate = False
+        self.destroy_publisher(self.line_motor_publisher)
+        self.destroy_publisher(self.mission_state_publisher)
         cv2.destroyAllWindows()
         cv2.waitKey(1)
 
@@ -138,7 +146,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
             try:
                 frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 # canvas = frame.copy()
-                rect, mask = detect_sign(frame)                               # 표지판 감지
+                rect, mask = detect_sign(frame)    # 표지판 감지
 
                 if rect is None:
                     self.votes.clear()
