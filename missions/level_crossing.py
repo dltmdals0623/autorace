@@ -114,7 +114,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     x1, x2 = cx[idx[0]], cx[idx[1]]
                     xdiff = abs(x1 - x2)
                     self.get_logger().info(f'xdiff: {xdiff}')
-                    if xdiff >= 40 and xdiff < 160:
+                    if xdiff >= 200 and xdiff < 400 and self.bar_detected == False:
                         self.bar_detected = True
                         self.get_logger().info("bar detected")
                         msg = String()
