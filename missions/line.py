@@ -24,7 +24,7 @@ LIN_DIV    = 12.0
 ANG_DIV    = 3.5     # ang = offset / ANG_DIV
 TB_WIN     = 'tuning'
 
-LIMIT_U = 0.7
+LIMIT_U = 0.8
 LIMIT_D = 0.99
 
 
@@ -125,7 +125,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
                 if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
-                lane_half = cam_w//2 - 325
+                lane_half = cam_w//2 - 300
 
                 ptL, ptR = None, None
                 if hullL is not None:
