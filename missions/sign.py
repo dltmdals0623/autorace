@@ -173,6 +173,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                             self.direction_publisher.publish(String(data=direction))
                             self.sent, self.last_dir = True, direction
                             self.sent_text = f'SENT: {direction}'
+                            self.mission_state_publisher.publish(String(data="interSection"))
 
                 # self.canvas = mask
                 self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)

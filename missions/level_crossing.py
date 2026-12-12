@@ -126,9 +126,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                         if self.detect_count == 9:
                             self.bar_detected = False
                             self.get_logger().info("bar undetected")
-                            msg = String()
-                            msg.data = 'play'
-                            self.line_motor_publisher.publish(msg)
+                            self.line_motor_publisher.publish(String(data="play"))
+                            self.mission_state_publisher.publish(String(data="levelCrossing"))
                         else:
                             self.detect_count += 1
 
@@ -139,9 +138,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     if self.detect_count == 9:
                         self.bar_detected = False
                         self.get_logger().info("bar undetected")
-                        msg = String()
-                        msg.data = 'play'
-                        self.line_motor_publisher.publish(msg)
+                        self.line_motor_publisher.publish(String(data="play"))
+                        self.mission_state_publisher.publish(String(data="levelCrossing"))
                     else:
                         self.detect_count += 1
 

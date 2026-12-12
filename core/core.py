@@ -9,7 +9,7 @@ NODE_NAMES = {
     'trafficLight': 'traffic',
     'lineTracing': 'line',
     'interSection': 'sign',
-    'level_crossing': 'level_crossing',
+    'levelCrossing': 'level_crossing',
 }
 
 BASE_MISSION = 'lineTracing'
@@ -20,9 +20,9 @@ class Core(Node):
     def __init__(self):
         super().__init__('core')
         self.qos_profile = QoSProfile(depth=1)
-        
-        self.clients = {
-            m: self.create_client(ChangeState, f'/{n}/change_state')
+
+        self.cm_clients = {
+            m: self.create_cm_client(ChangeState, f'/{n}/change_state')
             for m, n in NODE_NAMES.items()
         }
         self.queue = []
@@ -45,14 +45,14 @@ class Core(Node):
             self.busy = False
             return
         mission, transition_id = self.queue.pop(0)
-        client = self.clients[mission]
-        if not client.wait_for_service(timeout_sec=2.0):
+        cm_client = self.cm_clients[mission]
+        if not cm_client.wait_for_service(timeout_sec=2.0):
             self.get_logger().error(f'{NODE_NAMES[mission]} service unavailable')
             self.run_next()
             return
         request = ChangeState.Request()
         request.transition.id = transition_id
-        future = client.call_async(request)
+        future = cm_client.call_async(request)
         future.add_done_callback(lambda f, m=mission: self.on_response(f, m))
 
     def on_response(self, future, mission):
