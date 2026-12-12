@@ -24,7 +24,7 @@ LIN_DIV    = 12.0
 ANG_DIV    = 3.5     # ang = offset / ANG_DIV
 TB_WIN     = 'tuning'
 
-LIMIT_U = 0.8
+LIMIT_U = 0.7
 LIMIT_D = 0.99
 
 
