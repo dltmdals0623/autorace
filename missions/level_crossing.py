@@ -19,7 +19,7 @@ LIMIT_D = 0.7
 
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
-        super().__init__('level_crossing')
+        super().__init__('levelCrossing')
         self.get_logger().info('Lifecycle node created.')
         self.activate = False
         self.frame=None
