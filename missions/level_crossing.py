@@ -115,7 +115,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     x1, x2 = cx[idx[0]], cx[idx[1]]
                     xdiff = abs(x1 - x2)
                     self.get_logger().info(f'xdiff: {xdiff}')
-                    if xdiff >= 200 and xdiff < 400:
+                    if xdiff >= 100:
                         if self.bar_detected == False:
                             self.bar_detected = True
                             self.get_logger().info("bar detected")
@@ -153,7 +153,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def gui_callback(self):
         if self.activate == True:
             if self.frame is not None:
-                cv2.imshow('dst',self.frame)
+                # cv2.imshow('dst',self.frame)
                 cv2.imshow('bar',self.bar)
 
             key=cv2.waitKey(1)
