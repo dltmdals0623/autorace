@@ -50,8 +50,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def on_deactivate(self, state: State):  #노드 비활성화단계 전환
         self.get_logger().info('Deactivating...')
-        self.drive(0,0)
-
         self.activate = False
         self.line_motor_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
@@ -102,7 +100,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 cx,cy=[],[]
                 if len(hulls) > 0:
                     for h in hulls:
-                        dst, c = tr.overlay_contours(dst, [h], -1, (  0,  0,255))
+                        dst, c = tr.overlay_contours(dst, [h], -1, (127,127,255))
                         cx.append(c[0])
                         cy.append(c[1])
 
