@@ -94,7 +94,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+10,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv,  np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
                 conts = tr.extract_contours(self.bar,1000)
 
-                hulls = None
+                hulls = []
                 if conts:
                     for c in tr.sort_contour_area(conts):
                         hulls.append(cv2.convexHull(c))
