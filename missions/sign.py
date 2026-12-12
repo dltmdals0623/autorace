@@ -16,8 +16,6 @@ VIEW = 360
 GREEN, RED, YELLOW = (0, 255, 0), (0, 0, 255), (0, 255, 255)
 MIN_B = np.array([104, 135, 88])
 MAX_B = np.array([120, 255, 255])
-R_MIN = np.array([160, 58, 136])
-R_MAX = np.array([171, 255, 200])
 VOTE_N = 7
 VOTE_OK = 5
 MISS_N=8
@@ -74,8 +72,6 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         super().__init__('interSection')
         self.get_logger().info('Lifecycle node created.')
         self.activate = False
-        self.sign_detected=False
-        self.red_detected=False
         self.canvas = None
         self.panel = None
         self.line = False
@@ -145,8 +141,6 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         self.get_logger().info('Shutdowning Complete')
         return super().on_shutdown(state)
 
-
-
     def img_callback(self, img):
         if self.activate == True and self.line == 'play':
             try:
@@ -179,17 +173,7 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                             self.direction_publisher.publish(String(data=direction))
                             self.sent, self.last_dir = True, direction
                             self.sent_text = f'SENT: {direction}'
-                            self.sign_detected=True
-                if self.sign_detected:
-                    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-                    red = cv2.inRange(hsv, R_MIN, R_MAX)
-                    redred = tr.extract_contours(red,10000)
-                    if redred is not None and self.red_detected==False:
-                        self.red_detected = True
-                        self.direction_publisher.publish(String(data='both'))
-                        self.get_logger().info(f'Exit InterSection: Mola -> /direction: both')
-                    if self.red_detected == True and redred is None:
-                        self.mission_state_publisher.publish(String(data="interSection"))
+                            self.mission_state_publisher.publish(String(data="interSection"))
 
                 # self.canvas = mask
                 self.panel = cv2.resize(panel, (VIEW, VIEW), interpolation=cv2.INTER_NEAREST)
