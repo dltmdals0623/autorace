@@ -145,6 +145,9 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
         if self.activate == True and self.line == 'play':
             try:
                 frame = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
+                cam_h, cam_w = frame.shape[:2]
+                frame[:cam_w//3, :]=0
+                frame[cam_w-cam_w//3:, :]=0
                 # canvas = frame.copy()
                 rect, mask = detect_sign(frame)    # 표지판 감지
 
