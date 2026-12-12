@@ -76,12 +76,14 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.activate = False
         self.destroy_publisher(self.line_motor_publisher)
         self.destroy_publisher(self.mission_state_publisher)
+        self.destroy_timer(self.gui_timer)
         
         cv2.destroyAllWindows()
         cv2.waitKey(1)
 
         self.get_logger().info('Shutdowning Complete')
         return super().on_shutdown(state)
+        
 
     def img_callback(self, img):
         if self.activate == True:
