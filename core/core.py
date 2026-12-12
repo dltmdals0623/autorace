@@ -33,7 +33,10 @@ class Core(Node):
         self.create_subscription(String, '/mission_state', self.on_mission_state, self.qos_profile)
 
         self.enqueue([(m, Transition.TRANSITION_CONFIGURE) for m in NODE_NAMES])
+        self.get_logger().info('Nodes Configured')
         self.enqueue([(MISSION_SEQUENCE[0], Transition.TRANSITION_ACTIVATE)])
+        self.enqueue([(BASE_MISSION, Transition.TRANSITION_ACTIVATE)])
+        self.get_logger().info('Traffic/Line Activated')
 
     def enqueue(self, steps):
         self.queue.extend(steps)
@@ -68,8 +71,6 @@ class Core(Node):
             return
 
         steps = [(mission, Transition.TRANSITION_DEACTIVATE)]
-        if self.index == 0:
-            steps.append((BASE_MISSION, Transition.TRANSITION_ACTIVATE))
 
         self.index += 1
         if self.index < len(MISSION_SEQUENCE):
