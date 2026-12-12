@@ -106,7 +106,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                         cx.append(c[0])
                         cy.append(c[1])
 
-                idx = range(len(cx)).sort(key = lambda k: abs(cam_w//2 - cx[k]))
+                idx = sorted(range(len(cx)), key = lambda k: abs(cam_w//2 - cx[k]))
                 if len(idx) >= 2:
                     x1, x2 = cx[idx[0]], cx[idx[1]]
                     if abs(x1 - x2) >= 40:
