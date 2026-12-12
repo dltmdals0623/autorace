@@ -32,7 +32,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
-        self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
+        self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
+        self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile) #라인트레이싱 상태 발행
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
         
         self.cv_bridge = CvBridge()
@@ -43,6 +44,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_activate(self, state: State):    #노드 활성화단계 전환
         self.get_logger().info('Activating...')
         self.activate = True
+        self.mission_state_publisher.on_activate(state)
         self.line_motor_publisher.on_activate(state)
         
         self.get_logger().info('Activating Complete')
@@ -51,6 +53,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_deactivate(self, state: State):  #노드 비활성화단계 전환
         self.get_logger().info('Deactivating...')
         self.activate = False
+        self.mission_state_publisher.on_deactivate(state)
         self.line_motor_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
         self.tb_on = False
@@ -61,6 +64,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_cleanup(self, state: State):     #노드 초기화단계 전환
         self.get_logger().info('CleanUp...')
         self.destroy_timer(self.gui_timer)
+        self.destroy_publisher(self.mission_state_publisher)
         self.destroy_publisher(self.line_motor_publisher)
         
         self.get_logger().info('CleanUp Complete')
@@ -69,7 +73,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def on_shutdown(self, state: State):    #노드 종료단계 전환
         self.get_logger().info('Shutdowning...')
         self.activate = False
-        self.destroy_publisher(self.cmd_vel_publisher)
+        self.destroy_publisher(self.mission_state_publisher)
+        self.destroy_publisher(self.line_motor_publisher)
         
         cv2.destroyAllWindows()
         self.get_logger().info('Shutdowning Complete')
@@ -108,7 +113,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if len(idx) >= 2:
                     x1, x2 = cx[idx[0]], cx[idx[1]]
                     xdiff = abs(x1 - x2)
-                    self.get_logger().info(f'\rxdiff: {xdiff}')
+                    self.get_logger().info(f'xdiff: {xdiff}')
                     if xdiff >= 40 and xdiff < 160:
                         self.bar_detected = True
                         self.get_logger().info("bar detected")
