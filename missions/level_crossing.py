@@ -11,8 +11,8 @@ import numpy as np
 import cv2
 
 
-R_MIN = np.array([  20, 75, 144])
-R_MAX = np.array([  31, 241, 255])
+R_MIN = np.array([  0, 81,103])
+R_MAX = np.array([179,255,209])
 
 LIMIT_U = 0.7
 LIMIT_D = 0.99
@@ -92,8 +92,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
                 self.frame=dst
 
-                self.bar = cv2.inRange(hsv, R_MIN, R_MAX)
-                conts = tr.extract_contours(self.lineL,3000)
+                self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, (R_MIN[0]+10,R_MAX[1],R_MAX[2])), cv2.inRange(hsv, (R_MAX[0]-10,R_MIN[1],R_MIN[2]), R_MAX))
+                conts = tr.extract_contours(self.bar,3000)
 
                 hulls = None
                 if conts: hulls = cv2.convexHull(tr.sort_contour_area(conts))
@@ -143,34 +143,16 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             except Exception as e:
                 self.get_logger().error(str(e))
 
-
-
-
-
-
-
     def gui_callback(self):
-            if self.activate == True:
-                if self.frame is not None:
-                    cv2.imshow('dst',self.frame)
-                    cv2.imshow('bar',self.bar)
+        if self.activate == True:
+            if self.frame is not None:
+                cv2.imshow('dst',self.frame)
+                cv2.imshow('bar',self.bar)
 
-                key=cv2.waitKey(1)
-                if key == ord('q'):
-                    self.drive(0,0)
-                    self.get_logger().info('Keyboard Interrupt (SIGINT)')
-                    rclpy.shutdown()
-
-
-    def check_direction(self, msg):
-        self.direction = msg.data
-        self.get_logger().info(f'/direction: {msg.data}')
-    
-    def check_line(self, msg):
-        self.line = msg.data
-        self.drive(0,0)
-        self.get_logger().info(f'/line_motor_state: {msg.data}')
-    
+            key=cv2.waitKey(1)
+            if key == ord('q'):
+                self.get_logger().info('Keyboard Interrupt (SIGINT)')
+                rclpy.shutdown()
 
 def main(args=None):
     rclpy.init(args=args)
