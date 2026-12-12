@@ -15,7 +15,7 @@ Y_MIN = np.array([  20, 75, 144])
 Y_MAX = np.array([  31, 241, 255])
 
 W_MIN = np.array([  0, 0, 181])
-W_MAX = np.array([  180, 40, 255])
+W_MAX = np.array([  180, 60, 255])
 
 # 주행 튜닝 기본값 (트랙바로 실시간 조정)
 OFFSET_DIV = 350.0   # offset = (half_w - center) / OFFSET_DIV
