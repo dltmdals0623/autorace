@@ -183,8 +183,8 @@ class interSection(LifecycleNode):  #라이프사이클 노드 정의
                 if self.sign_detected:
                     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
                     red = cv2.inRange(hsv, R_MIN, R_MAX)
-                    redred = tr.extract_contours(red,3000)
-                    if redred is not None:
+                    redred = tr.extract_contours(red,10000)
+                    if redred is not None and self.red_detected==False:
                         self.red_detected = True
                         self.direction_publisher.publish(String(data='both'))
                         self.get_logger().info(f'Exit InterSection: Mola -> /direction: both')
