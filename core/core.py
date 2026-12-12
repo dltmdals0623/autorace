@@ -13,7 +13,7 @@ NODE_NAMES = {
 }
 
 BASE_MISSION = 'lineTracing'
-MISSION_SEQUENCE = ['trafficLight', 'interSection', 'level_crossing']
+MISSION_SEQUENCE = ['trafficLight', 'interSection', 'levelCrossing']
 
 
 class Core(Node):
@@ -22,9 +22,10 @@ class Core(Node):
         self.qos_profile = QoSProfile(depth=1)
 
         self.cm_clients = {
-            m: self.create_cm_client(ChangeState, f'/{n}/change_state')
-            for m, n in NODE_NAMES.items()
+            m: self.create_client(ChangeState, f'/{m}/change_state')
+            for m in NODE_NAMES
         }
+
         self.queue = []
         self.busy = False
         self.index = 0
@@ -47,7 +48,7 @@ class Core(Node):
         mission, transition_id = self.queue.pop(0)
         cm_client = self.cm_clients[mission]
         if not cm_client.wait_for_service(timeout_sec=2.0):
-            self.get_logger().error(f'{NODE_NAMES[mission]} service unavailable')
+            self.get_logger().error(f'{mission} service unavailable')
             self.run_next()
             return
         request = ChangeState.Request()
@@ -58,7 +59,7 @@ class Core(Node):
     def on_response(self, future, mission):
         result = future.result()
         if result is None or not result.success:
-            self.get_logger().error(f'{NODE_NAMES[mission]} transition failed')
+            self.get_logger().error(f'{mission} transition failed')
         self.run_next()
 
     def on_mission_state(self, msg):

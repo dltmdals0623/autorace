@@ -25,6 +25,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.frame=None
         self.bar_detected = False
         self.detect_count = 0
+        self.bar = None
         
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -56,7 +57,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.mission_state_publisher.on_deactivate(state)
         self.line_motor_publisher.on_deactivate(state)
         cv2.destroyAllWindows()
-        self.tb_on = False
         
         self.get_logger().info('Deactivating Complete')
         return super().on_deactivate(state)
