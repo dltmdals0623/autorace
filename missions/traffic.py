@@ -32,7 +32,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info("real node mode")
         self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
         self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
-        # self.gui_timer = self.create_timer(0.03, self.gui_callback)
+        self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
         self.cv_bridge = CvBridge()
         self.frame=None
