@@ -89,7 +89,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
 
-                self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+10,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv,  np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
+                self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+5,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv,  np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
                 conts = tr.extract_contours(self.bar,1000)
 
                 hulls = []
@@ -107,7 +107,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 idx = sorted(range(len(cx)), key = lambda k: abs(cam_w//2 - cx[k]))
                 if len(idx) >= 2:
                     x1, x2 = cx[idx[0]], cx[idx[1]]
-                    if abs(x1 - x2) >= 40:
+                    self.get_logger().info(f'\r{xdiff}')
+                    xdiff = abs(x1 - x2)
+                    if xdiff >= 40 and xdiff < 160:
                         self.bar_detected = True
                         msg = String()
                         msg.data = 'stop'
