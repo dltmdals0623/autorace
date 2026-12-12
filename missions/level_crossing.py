@@ -11,7 +11,7 @@ import numpy as np
 import cv2
 
 
-R_MIN = np.array([  0, 81,103])
+R_MIN = np.array([  0,101,103])
 R_MAX = np.array([179,255,209])
 
 LIMIT_U = 0.3
@@ -124,8 +124,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                         else:
                             self.detect_count += 1
 
-                    cv2.circle(dst, (x1, cy[idx[0]]), 3, (0, 255,  0), -1)
-                    cv2.circle(dst, (x2, cy[idx[1]]), 3, (0, 255,  0), -1)
+                    cv2.circle(dst, (x1, cy[idx[0]]), 5, (0, 255,  0), -1)
+                    cv2.circle(dst, (x2, cy[idx[1]]), 5, (0, 255,  0), -1)
 
                 elif self.bar_detected == True:
                     if self.detect_count == 9:
@@ -135,10 +135,6 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                         self.line_motor_publisher.publish(msg)
                     else:
                         self.detect_count += 1
-                    cv2.circle(dst, (cx[idx[0]], cy[idx[0]]), 3, (0, 255,255), -1)
-                    cv2.circle(dst, (cx[idx[1]], cy[idx[1]]), 3, (0, 255,255), -1)
-                cv2.circle(dst, (cx[idx[2]], cy[idx[2]]), 3, (0, 255,255), -1)
-                cv2.circle(dst, (cx[idx[3]], cy[idx[3]]), 3, (0, 255,255), -1)
 
                 self.frame=dst
 
