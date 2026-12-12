@@ -92,7 +92,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
                 self.frame=dst
 
-                self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, (R_MIN[0]+10,R_MAX[1],R_MAX[2])), cv2.inRange(hsv, (R_MAX[0]-10,R_MIN[1],R_MIN[2]), R_MAX))
+                self.bar = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+10,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv,  np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
                 conts = tr.extract_contours(self.bar,3000)
 
                 hulls = None
