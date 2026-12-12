@@ -83,6 +83,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
     def on_cleanup(self, state: State):     #노드 초기화단계 전환
         self.get_logger().info('CleanUp...')
+        self.drive(0,0)
         self.destroy_timer(self.gui_timer)
         self.destroy_publisher(self.cmd_vel_publisher)
         self.destroy_publisher(self.mission_state_publisher)
@@ -92,6 +93,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     
     def on_shutdown(self, state: State):    #노드 종료단계 전환
         self.get_logger().info('Shutdowning...')
+        self.drive(0,0)
         self.activate = False
         self.destroy_publisher(self.cmd_vel_publisher)
         self.destroy_publisher(self.mission_state_publisher)
