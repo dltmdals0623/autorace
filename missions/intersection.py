@@ -17,16 +17,18 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.activate = False
         self.canvas = None
         self.mission_state = 'none'
+        self.L_template = None
+        self.R_template = None
 
-        colcon_ws='/home/lsmpc/turtlebot3_ws/build'
-        
-        try: self.L_template = cv2.imread(f'{colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg', 0)
+        self.colcon_ws='/home/lsmpc/turtlebot3_ws/build'
+
+        try: self.L_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg', 0)
         except Exception as e:
-            self.L_template = cv2.imread(f'{colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
+            self.L_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
             self.get_logger().info(f"{e}")
-        try: self.R_template = cv2.imread(f'{colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_right.jpg', 0)
+        try: self.R_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_right.jpg', 0)
         except Exception as e:
-            self.R_template = cv2.imread(f'{colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
+            self.R_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
             self.get_logger().info(f"{e}")
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
@@ -157,12 +159,12 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 rclpy.shutdown()
             
             elif key == ord('a'):
-                filename = f"{colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg"
+                filename = f"{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg"
                 cv2.imwrite(filename, self.traffic_img)
                 self.get_logger().info("left 저장")
             
             elif key == ord('d'):
-                filename = f"{colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_right.jpg"
+                filename = f"{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_right.jpg"
                 cv2.imwrite(filename, self.traffic_img)
                 self.get_logger().info("right 저장")
     
