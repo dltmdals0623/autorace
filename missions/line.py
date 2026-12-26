@@ -8,7 +8,6 @@ from std_msgs.msg import String                                 #type: ignore
 from sensor_msgs.msg import CompressedImage                     #type: ignore
 from cv_bridge import CvBridge                                  #type: ignore
 from geometry_msgs.msg import TwistStamped                      #type: ignore
-from rclpy.executors import MultiThreadedExecutor               #type: ignore
 from . import tracker as tr
 import numpy as np
 import cv2
@@ -327,10 +326,7 @@ def main(args=None):
     rclpy.init(args=args)
     node = LineTracing()
     try:
-        executor = MultiThreadedExecutor(num_threads=2)
-        executor.add_node(node)
-        executor.spin()
-
+        rclpy.spin(node)
     except KeyboardInterrupt:
         node.get_logger().info('Keyboard Interrupt (SIGINT)')
     except Exception as e:
