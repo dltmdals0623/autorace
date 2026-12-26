@@ -59,9 +59,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
-        self.qos_profile = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT) #통신 버퍼 크기 1
+        self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 1
 
-        self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
+        self.cam_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.cam_qos)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
         self.direction_subscriber = self.create_subscription(String, '/direction', self.check_direction, self.qos_profile)         #추적할 라인 방향 구독
         self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
