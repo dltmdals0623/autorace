@@ -127,6 +127,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def img_callback(self, img):
         if self.activate == True and self.line == 'play':
+            from rclpy.time import Time
+            age = (self.get_clock().now() - Time.from_msg(img.header.stamp)).nanoseconds / 1e9
+            t0 = time.perf_counter()
+
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
 
@@ -135,6 +139,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
+                self.get_logger().info(f'age {age:.2f}s  proc {time.perf_counter()-t0:.3f}s', throttle_duration_sec=1.0)
                 self.frame=dst
 
                 self.lineL = cv2.inRange(hsv, Y_MIN, Y_MAX)
