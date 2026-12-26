@@ -1,5 +1,6 @@
 import rclpy                                                        #type: ignore
 from rclpy.qos import QoSProfile                                    #type: ignore
+from rclpy.qos import ReliabilityPolicy                             #type: ignore
 from rclpy.lifecycle import LifecycleNode                           #type: ignore
 from rclpy.lifecycle import State, TransitionCallbackReturn         #type: ignore
 from std_msgs.msg import String                                     #type: ignore
@@ -43,7 +44,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info('Configuring...')
         self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 
 
-        self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
+        self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))    #카메라 이미지 구독
         self.get_logger().info("real node mode")
         self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
         self.create_subscription(String, '/mission_state', self.check_mission, self.qos_profile)
