@@ -36,7 +36,6 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.create_subscription(String, '/mission_state', self.check_mission, self.qos_profile)
         self.info_publisher = self.create_publisher(String, '/mission_info', self.qos_profile)
         self.direction_publisher = self.create_lifecycle_publisher(String, '/direction', self.qos_profile)   #추적할 라인 방향 발행
-        self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
         self.traffic_sign = []
 
@@ -74,7 +73,6 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
 
     def on_cleanup(self, state: State):     #노드 초기화단계 전환
         self.get_logger().info('CleanUp...')
-        self.destroy_timer(self.gui_timer)
         self.destroy_subscription(self.CompressedImage)
         self.destroy_publisher(self.direction_publisher)
         self.destroy_publisher(self.mission_state_publisher)
@@ -85,7 +83,6 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
     def on_shutdown(self, state: State):    #노드 종료단계 전환
         self.get_logger().info('Shutdowning...')
         self.activate = False
-        self.destroy_publisher(self.line_motor_publisher)
         self.destroy_publisher(self.mission_state_publisher)
         cv2.destroyAllWindows()
         cv2.waitKey(1)
@@ -93,7 +90,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.get_logger().info('Shutdowning Complete')
         return super().on_shutdown(state)
 
-    def gui_callback(self, img):
+    def img_callback(self, img):
         if self.activate == True:
             self.info_publisher.publish(String(data="intersection:scanning"))
 
@@ -115,7 +112,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 msg.data = 'left'
                 self.direction_publisher.publish(msg)
                 self.get_logger().info("left check!")
-                msg.data = 'intersection'
+                msg.data = 'interSection'
                 self.info_publisher.publish(String(data="intersection:left"))
                 self.activate = False
                 cv2.destroyAllWindows()
@@ -134,7 +131,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 msg.data = 'right'
                 self.direction_publisher.publish(msg)
                 self.get_logger().info("right check!")
-                msg.data = 'intersection'
+                msg.data = 'interSection'
                 self.info_publisher.publish(String(data="intersection:right"))
                 self.activate = False
                 cv2.destroyAllWindows()
