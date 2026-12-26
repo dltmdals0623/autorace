@@ -9,6 +9,7 @@ from . import tracker as tr
 import numpy as np
 import cv2
 
+colcon_ws='/home/lsmpc/turtlebot3_ws/build'
 
 class Intersection(LifecycleNode):  #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
