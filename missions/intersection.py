@@ -147,7 +147,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
             except Exception as e:
                 pass
 
-            cv2.imshow('src', src)
+            cv2.imshow('intersection', src)
             key = cv2.waitKey(1) & 0xFF
             if key == ord('q'):
                 cv2.destroyAllWindows()
