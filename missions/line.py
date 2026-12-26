@@ -1,12 +1,14 @@
 import time
-import rclpy                                                        #type: ignore
-from rclpy.qos import QoSProfile                                    #type: ignore
-from rclpy.lifecycle import LifecycleNode                           #type: ignore
-from rclpy.lifecycle import State, TransitionCallbackReturn         #type: ignore
-from std_msgs.msg import String                                     #type: ignore
-from sensor_msgs.msg import CompressedImage                         #type: ignore
-from cv_bridge import CvBridge                                      #type: ignore
-from geometry_msgs.msg import TwistStamped                          #type: ignore
+import rclpy                                                    #type: ignore
+from rclpy.qos import QoSProfile                                #type: ignore
+from rclpy.qos import ReliabilityPolicy                         #type: ignore
+from rclpy.lifecycle import LifecycleNode                       #type: ignore
+from rclpy.lifecycle import State, TransitionCallbackReturn     #type: ignore
+from std_msgs.msg import String                                 #type: ignore
+from sensor_msgs.msg import CompressedImage                     #type: ignore
+from cv_bridge import CvBridge                                  #type: ignore
+from geometry_msgs.msg import TwistStamped                      #type: ignore
+from rclpy.executors import MultiThreadedExecutor               #type: ignore
 from . import tracker as tr
 import numpy as np
 import cv2
@@ -57,7 +59,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
-        self.qos_profile = QoSProfile(depth=1) #통신 버퍼 크기 1
+        self.qos_profile = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT) #통신 버퍼 크기 1
 
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
@@ -129,7 +131,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
 
                 cam_h, cam_w = src.shape[:2]
-                dst = cv2.GaussianBlur(src,(0,0),2)
+                dst = cv2.GaussianBlur(src,(5,5),0)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
@@ -324,7 +326,10 @@ def main(args=None):
     rclpy.init(args=args)
     node = LineTracing()
     try:
-        rclpy.spin(node)
+        executor = MultiThreadedExecutor(num_threads=2)
+        executor.add_node(node)
+        executor.spin()
+
     except KeyboardInterrupt:
         node.get_logger().info('Keyboard Interrupt (SIGINT)')
     except Exception as e:
