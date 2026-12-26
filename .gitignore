@@ -56,3 +56,4 @@ CATKIN_IGNORE
 !/core
 !gitignore
 !colorpicker.py
+!cam_test.py
