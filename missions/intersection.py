@@ -47,8 +47,8 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
 
         self.traffic_img = None
 
-        cv2.namedWindow('src')
-        cv2.setMouseCallback('src', self.select_roi)
+        cv2.namedWindow('intersection')
+        cv2.setMouseCallback('intersection', self.select_roi)
         
         self.cv_bridge = CvBridge()
 
