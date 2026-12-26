@@ -9,7 +9,6 @@ from . import tracker as tr
 import numpy as np
 import cv2
 
-colcon_ws='/home/lsmpc/turtlebot3_ws/build'
 
 class Intersection(LifecycleNode):  #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
@@ -19,6 +18,8 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.canvas = None
         self.mission_state = 'none'
 
+        colcon_ws='/home/lsmpc/turtlebot3_ws/build'
+        
         try: self.L_template = cv2.imread(f'{colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg', 0)
         except Exception as e:
             self.L_template = cv2.imread(f'{colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
