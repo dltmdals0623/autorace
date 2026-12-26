@@ -109,13 +109,13 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
-                dst = cv2.GaussianBlur(src,(0,0),2)
+                dst = cv2.GaussianBlur(src,(0,0),1)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
 
                 self.red = cv2.bitwise_or(cv2.inRange(hsv, R_MIN, np.array([R_MIN[0]+10,R_MAX[1],R_MAX[2]])), cv2.inRange(hsv, np.array([R_MAX[0]-10,R_MIN[1],R_MIN[2]]), R_MAX))
                 self.green = cv2.inRange(hsv, G_MIN, G_MAX)
-                redred = tr.extract_contours(self.red,2000)
-                greengreen = tr.extract_contours(self.green,2000)
+                redred = tr.extract_contours(self.red,1000)
+                greengreen = tr.extract_contours(self.green,1000)
 
                 if len(redred) != 0 and self.standBy == False:
                     self.standBy=True

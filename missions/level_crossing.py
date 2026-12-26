@@ -109,7 +109,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
 
                 cam_h, cam_w = src.shape[:2]
-                dst = cv2.GaussianBlur(src,(0,0),2)
+                dst = cv2.GaussianBlur(src,(0,0),1)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
@@ -135,7 +135,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                     x1, x2 = cx[idx[0]], cx[idx[1]]
                     xdiff = abs(x1 - x2)
                     self.get_logger().info(f'xdiff: {xdiff}')
-                    if xdiff >= 100:
+                    if xdiff >= 50:
                         if self.bar_detected == False:
                             self.bar_detected = True
                             self.get_logger().info("bar detected")

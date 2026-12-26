@@ -131,7 +131,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
 
                 cam_h, cam_w = src.shape[:2]
-                dst = cv2.GaussianBlur(src,(5,5),0)
+                dst = cv2.GaussianBlur(src,(3,3),0)
                 hsv = cv2.cvtColor(dst,cv2.COLOR_BGR2HSV)
                 hsv[:int(cam_h*LIMIT_U), :] = (0,0,0)
                 hsv[int(cam_h*LIMIT_D):, :] = (0,0,0)
@@ -141,14 +141,14 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.lineR = cv2.bitwise_and(cv2.inRange(hsv, W_MIN, W_MAX), cv2.bitwise_not(self.lineL))
                 self.lineL[:, int(cam_w-cam_w//2.3):] = 0
                 self.lineR[:, :int(cam_w//2.3)] = 0
-                contL = tr.extract_contours(self.lineL,1000)
-                contR = tr.extract_contours(self.lineR,1000)
+                contL = tr.extract_contours(self.lineL,300)
+                contR = tr.extract_contours(self.lineR,300)
 
                 hullL,hullR = None,None
                 if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
                 if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
-                lane_half = cam_w//2 - 300
+                lane_half = cam_w//2 - 150
 
                 ptL, ptR = None, None
                 if hullL is not None:
@@ -180,8 +180,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
                 self.cal_offset(center)
 
-                cv2.line(dst, (200, int(cam_h*LIMIT_U)), (200, cam_h), (  0,255,255),1)
-                cv2.line(dst, (cam_w-200, int(cam_h*LIMIT_U)), (cam_w-200, cam_h), (255,255,255),1)
+                cv2.line(dst, (100, int(cam_h*LIMIT_U)), (100, cam_h), (  0,255,255),1)
+                cv2.line(dst, (cam_w-100, int(cam_h*LIMIT_U)), (cam_w-100, cam_h), (255,255,255),1)
                 cv2.line(dst, (0, int(cam_h*LIMIT_U)), (cam_w, int(cam_h*LIMIT_U)), (0,0,255),1)
 
                 if hullL is not None: cv2.drawContours(dst, [hullL], -1, (  0,255,255), 2)
