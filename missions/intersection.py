@@ -8,6 +8,19 @@ from cv_bridge import CvBridge                                      #type: ignor
 from . import tracker as tr
 import numpy as np
 import cv2
+import os
+
+
+SIGN_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'traffic_sign')
+
+
+def load_template(name):
+    img = cv2.imread(os.path.join(SIGN_DIR, name), 0)
+    if img is None:
+        img = cv2.imread(os.path.join(SIGN_DIR, 'empty_img.jpg'), 0)
+    if img is None:
+        img = np.zeros((50, 50), np.uint8)
+    return img
 
 
 class Intersection(LifecycleNode):  #라이프사이클 노드 정의
@@ -17,19 +30,8 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.activate = False
         self.canvas = None
         self.mission_state = 'none'
-        self.L_template = None
-        self.R_template = None
-
-        self.colcon_ws='/home/lsmpc/turtlebot3_ws/build'
-
-        try: self.L_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg', 0)
-        except Exception as e:
-            self.L_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
-            self.get_logger().info(f"{e}")
-        try: self.R_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_right.jpg', 0)
-        except Exception as e:
-            self.R_template = cv2.imread(f'{self.colcon_ws}/autorace/autorace/missions/traffic_signs/empty_img.jpg', 0)
-            self.get_logger().info(f"{e}")
+        self.L_template = load_template('intersection_left.jpg')
+        self.R_template = load_template('intersection_right.jpg')
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -159,12 +161,12 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 rclpy.shutdown()
             
             elif key == ord('a'):
-                filename = f"{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_left.jpg"
+                filename = os.path.join(SIGN_DIR, "intersection_left.jpg")
                 cv2.imwrite(filename, self.traffic_img)
                 self.get_logger().info("left 저장")
             
             elif key == ord('d'):
-                filename = f"{self.colcon_ws}/autorace/autorace/missions/traffic_signs/intersection_right.jpg"
+                filename = os.path.join(SIGN_DIR, "intersection_right.jpg")
                 cv2.imwrite(filename, self.traffic_img)
                 self.get_logger().info("right 저장")
     
