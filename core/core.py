@@ -8,7 +8,7 @@ from lifecycle_msgs.srv import ChangeState, GetState            #type: ignore
 NODE_NAMES = {
     'trafficLight': 'traffic',
     'lineTracing': 'line',
-    'interSection': 'sign',
+    'interSection': 'intersection',
     'levelCrossing': 'level_crossing',
 }
 

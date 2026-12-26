@@ -1,3 +1,4 @@
+import time
 import rclpy                                                        #type: ignore
 from rclpy.qos import QoSProfile                                    #type: ignore
 from rclpy.lifecycle import LifecycleNode                           #type: ignore
@@ -28,6 +29,18 @@ LIMIT_U = 0.7
 LIMIT_D = 0.99
 
 
+def draw_panel(img, lines, alpha=0.5):
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    w = max(cv2.getTextSize(t, font, 0.5, 1)[0][0] for t in lines) + 20
+    h = len(lines) * 22 + 12
+    H, W = img.shape[:2]
+    x0, y0 = max(W - w - 10, 0), 10
+    roi = img[y0:y0 + h, x0:x0 + w]
+    cv2.addWeighted(np.zeros_like(roi), alpha, roi, 1 - alpha, 0, roi)
+    for i, t in enumerate(lines):
+        cv2.putText(img, t, (x0 + 10, y0 + 22 + i * 22), font, 0.5, (255, 255, 255), 1)
+
+
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
         super().__init__('lineTracing')
@@ -36,6 +49,11 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.frame=None
         self.tb_on = False
         self.p = dict(offset_div=OFFSET_DIV, lin_base=LIN_BASE, lin_div=LIN_DIV, ang_div=ANG_DIV)
+        self.mission_state = 'none'
+        self.missions = {}
+        self.lin, self.ang = 0.0, 0.0
+
+
         
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -45,6 +63,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.get_logger().info("real node mode")
         self.direction_subscriber = self.create_subscription(String, '/direction', self.check_direction, self.qos_profile)         #추적할 라인 방향 구독
         self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
+        self.create_subscription(String, '/mission_state', self.check_mission, self.qos_profile)
+        self.create_subscription(String, '/mission_info', self.check_info, self.qos_profile)
+
         self.line_motor_subscriber = self.create_subscription(String, '/line_motor_state', self.check_line, self.qos_profile)     #라인트레이싱 상태 구독
         self.cmd_vel_publisher = self.create_lifecycle_publisher(TwistStamped, '/cmd_vel', self.qos_profile)                                #모터 제어 발행
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
@@ -176,9 +197,20 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def gui_callback(self):
         if self.activate == True:
             if self.frame is not None:
-                cv2.imshow('dst',self.frame)
-                # cv2.imshow('white',self.lineR)
-                # cv2.imshow('yellow',self.lineL)
+                view = self.frame.copy()
+                draw_panel(view, [
+                    f"last mission: {self.mission_state}",
+                    f"traffic: {self.mission_text('traffic')}",
+                    f"crossing: {self.mission_text('levelCrossing')}",
+                    f"intersection: {self.mission_text('intersection')}",
+                    f"line: {self.line}  dir: {self.direction}",
+                    f"offset_div: {self.p['offset_div']:.0f}",
+                    f"lin_base: {self.p['lin_base']:.2f}",
+                    f"lin_div: {self.p['lin_div']:.1f}",
+                    f"ang_div: {self.p['ang_div']:.1f}",
+                    f"lin: {self.lin:.2f}  ang: {self.ang:.2f}",
+                ])
+                cv2.imshow('dst', view)
 
             # line == play 일 때만 트랙바 창 표시
             if self.line == 'play':
@@ -194,7 +226,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.get_logger().info('Keyboard Interrupt (SIGINT)')
                 rclpy.shutdown()
 
-    # ---------------- 트랙바 ----------------
+
     def create_trackbars(self):
         cv2.namedWindow(TB_WIN, cv2.WINDOW_AUTOSIZE)
         # (이름, 현재값, 최대값, 배율)  실제값 = 슬라이더값 * 배율
@@ -249,6 +281,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             self.drive(lin,ang)
 
     def drive(self,lin,ang):
+        self.lin, self.ang = lin, ang
         msg = TwistStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = 'base_link'
@@ -271,6 +304,20 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
             self.line = msg.data
             self.drive(0,0)
             self.get_logger().info(f'/line_motor_state: {msg.data}')
+
+    def check_mission(self, msg):
+        self.mission_state = msg.data
+
+    def check_info(self, msg):
+        name, _, text = msg.data.partition(':')
+        self.missions[name] = (text, time.time())
+
+    def mission_text(self, name):
+        v = self.missions.get(name)
+        if v is None:
+            return '-'
+        return v[0] if time.time() - v[1] < 1.0 else f"{v[0]} (idle)"
+
 
 
 def main(args=None):

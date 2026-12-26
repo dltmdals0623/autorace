@@ -18,11 +18,26 @@ G_MIN = np.array([ 38, 125, 180])
 G_MAX = np.array([ 81, 255, 255])
 
 
+
+def draw_panel(img, lines, alpha=0.5):
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    w = max(cv2.getTextSize(t, font, 0.5, 1)[0][0] for t in lines) + 20
+    h = len(lines) * 22 + 12
+    H, W = img.shape[:2]
+    x0, y0 = max(W - w - 10, 0), 10
+    roi = img[y0:y0 + h, x0:x0 + w]
+    cv2.addWeighted(np.zeros_like(roi), alpha, roi, 1 - alpha, 0, roi)
+    for i, t in enumerate(lines):
+        cv2.putText(img, t, (x0 + 10, y0 + 22 + i * 22), font, 0.5, (255, 255, 255), 1)
+
+
 class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def __init__(self):             #노드 초기화
         super().__init__('trafficLight')
         self.get_logger().info('Lifecycle node created.')
         self.activate = False 
+        self.mission_state = 'none'
+
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -31,6 +46,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.CompressedImage = self.create_subscription(CompressedImage, '/csi_camera_1/compressed', self.img_callback, self.qos_profile)    #카메라 이미지 구독
         self.get_logger().info("real node mode")
         self.mission_state_publisher = self.create_lifecycle_publisher(String, '/mission_state', self.qos_profile) #미션 상태 발행
+        self.create_subscription(String, '/mission_state', self.check_mission, self.qos_profile)
+        self.info_publisher = self.create_publisher(String, '/mission_info', self.qos_profile)
         self.line_motor_publisher = self.create_lifecycle_publisher(String, '/line_motor_state', self.qos_profile)     #라인트레이싱 상태 구독
         self.gui_timer = self.create_timer(0.03, self.gui_callback)
 
@@ -87,6 +104,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
 
     def img_callback(self, img):
         if self.activate == True:
+            self.info_publisher.publish(String(data=f"traffic:standBy={self.standBy}"))
+
             try:
                 src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
                 dst = cv2.GaussianBlur(src,(0,0),2)
@@ -115,7 +134,11 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
     def gui_callback(self):
         if self.activate == True:
             if self.frame is not None:
-                cv2.imshow('dst',self.frame)
+                # view = self.frame.copy()
+                # draw_panel(view, [f"mission: {self.mission_state}",
+                #                   f"standBy: {self.standBy}"])
+                # cv2.imshow('dst', view)
+
                 cv2.imshow('red',self.red)
                 cv2.imshow('green',self.green)
     
@@ -124,7 +147,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 self.get_logger().info('Keyboard Interrupt (SIGINT)')
                 rclpy.shutdown()
 
-
+    def check_mission(self, msg):
+        self.mission_state = msg.data
 
 
 def main(args=None):
