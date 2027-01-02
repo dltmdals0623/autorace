@@ -33,6 +33,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.mission_state = 'none'
         self.L_template = load_template('intersection_left.jpg')
         self.R_template = load_template('intersection_right.jpg')
+        self.S_template = load_template('intersection_stop.jpg')
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -106,7 +107,6 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
             gray = cv2.cvtColor(src, cv2.COLOR_BGR2GRAY)
 
             cv2.imshow("left_sign", self.L_template)
-
             w, h = self.L_template.shape[::-1]
             box_loc = self.match_template(gray, self.L_template)
             
@@ -119,11 +119,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 msg.data = 'left'
                 self.direction_publisher.publish(msg)
                 self.get_logger().info("left check!")
-                msg.data = 'interSection'
                 self.info_publisher.publish(String(data="intersection:left"))
-                self.activate = False
-                cv2.destroyAllWindows()
-                self.mission_state_publisher.publish(msg)
                 return
             
             cv2.imshow("right_sign", self.R_template)
@@ -138,11 +134,25 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 msg.data = 'right'
                 self.direction_publisher.publish(msg)
                 self.get_logger().info("right check!")
-                msg.data = 'interSection'
                 self.info_publisher.publish(String(data="intersection:right"))
+                return
+
+            cv2.imshow("right_sign", self.S_template)
+            w, h = self.S_template.shape[::-1]
+            box_loc = self.match_template(gray, self.S_template)
+            
+            for box in zip(*box_loc[::-1]):
+                sx, sy = box
+                ex, ey = sx+ w, sy + h
+                cv2.rectangle(src, (sx, sy), (ex, ey), (0, 0, 255), 1)
+                msg = String()
+                msg.data = 'both'
+                self.direction_publisher.publish(msg)
+                self.get_logger().info("intersection end!")
+                msg.data = 'interSection'
+                self.mission_state_publisher.publish(msg)
                 self.activate = False
                 cv2.destroyAllWindows()
-                self.mission_state_publisher.publish(msg)
                 return
         
             try:
@@ -170,6 +180,11 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 filename = os.path.join(SIGN_DIR, "intersection_right.jpg")
                 cv2.imwrite(filename, self.traffic_img)
                 self.get_logger().info("right 저장")
+
+            elif key == ord('s'):
+                filename = os.path.join(SIGN_DIR, "intersection_stop.jpg")
+                cv2.imwrite(filename, self.traffic_img)
+                self.get_logger().info("stop 저장")
     
     def match_template(self, gray, template):
         w, h = template.shape[::-1]
@@ -177,7 +192,6 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         # 매칭 결과 저장
         result = cv2.matchTemplate(gray, template, cv2.TM_CCOEFF_NORMED)
         thresh = 0.8
-        # 매칭 결과(인덱스에 유사도가 저장) 중 임계값이 넘는 값들만 저장
         box_loc = np.where(result >= thresh)
         
         return box_loc
