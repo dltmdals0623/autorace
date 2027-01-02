@@ -22,11 +22,11 @@ W_MAX = np.array([  180, 60, 255])
 # 주행 튜닝 기본값 (트랙바로 실시간 조정)
 OFFSET_DIV = 350.0   # offset = (half_w - center) / OFFSET_DIV
 LIN_BASE   = 0.15    # lin = max(0.01, LIN_BASE - abs(offset) / LIN_DIV)
-LIN_DIV    = 12.0
-ANG_DIV    = 3.5     # ang = offset / ANG_DIV
+LIN_DIV    = 15.0
+ANG_DIV    = 2.0     # ang = offset / ANG_DIV
 TB_WIN     = 'tuning'
 
-LIMIT_U = 0.5
+LIMIT_U = 0.65
 LIMIT_D = 0.99
 
 
@@ -145,8 +145,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 contR = tr.extract_contours(self.lineR,300)
 
                 hullL,hullR = None,None
-                if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
-                if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
+                hullL,hullR = contL,contR
+                # if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
+                # if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
                 lane_half = cam_w//2 - 150
 
