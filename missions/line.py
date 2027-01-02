@@ -22,7 +22,7 @@ W_MAX = np.array([  180, 50, 255])
 # 주행 튜닝 기본값 (트랙바로 실시간 조정)
 OFFSET_DIV = 350.0   # offset = (half_w - center) / OFFSET_DIV
 LIN_BASE   = 0.15    # lin = max(0.01, LIN_BASE - abs(offset) / LIN_DIV)
-LIN_DIV    = 13.0
+LIN_DIV    = 10.0
 ANG_DIV    = 2.0     # ang = offset / ANG_DIV
 TB_WIN     = 'tuning'
 
