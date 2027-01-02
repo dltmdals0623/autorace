@@ -74,7 +74,7 @@ class ColorPicker(LifecycleNode):   #라이프사이클 노드 정의
             return
         try:
             src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
-            self.dst = cv2.GaussianBlur(src, (0, 0), 5)
+            self.dst = cv2.GaussianBlur(src,(3,3),0)
             self.hsv = cv2.cvtColor(self.dst, cv2.COLOR_BGR2HSV)
         except CvBridgeError as e:  #type:ignore
             self.get_logger().error(str(e))
