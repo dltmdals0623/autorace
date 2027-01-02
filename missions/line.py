@@ -145,10 +145,10 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 contR = tr.extract_contours(self.lineR,300)
 
                 hullL,hullR = None,None
-                if contL: hullL = contL
-                if contR: hullR = contR
-                # if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
-                # if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
+                # if contL: hullL = contL
+                # if contR: hullR = contR
+                if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
+                if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
                 lane_half = cam_w//2 - 150
 
