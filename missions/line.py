@@ -13,8 +13,8 @@ import numpy as np
 import cv2
 
 
-Y_MIN = np.array([  20, 75, 144])
-Y_MAX = np.array([  31, 241, 255])
+Y_MIN = np.array([  22, 70, 144])
+Y_MAX = np.array([  33, 255, 255])
 
 W_MIN = np.array([  0, 0, 185])
 W_MAX = np.array([  180, 50, 255])
