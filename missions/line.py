@@ -17,7 +17,7 @@ Y_MIN = np.array([  20, 75, 144])
 Y_MAX = np.array([  31, 241, 255])
 
 W_MIN = np.array([  0, 0, 185])
-W_MAX = np.array([  180, 47, 255])
+W_MAX = np.array([  180, 50, 255])
 
 # 주행 튜닝 기본값 (트랙바로 실시간 조정)
 OFFSET_DIV = 350.0   # offset = (half_w - center) / OFFSET_DIV
@@ -145,7 +145,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 contR = tr.extract_contours(self.lineR,300)
 
                 hullL,hullR = None,None
-                hullL,hullR = contL ,contR
+                if contL: hullL = contL
+                if contR: hullR = contR
                 # if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
                 # if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
