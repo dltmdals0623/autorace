@@ -150,7 +150,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
                 if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
-                lane_half = cam_w//2 - 220
+                lane_half = 220
 
                 ptL, ptR = None, None
                 if hullL is not None:
