@@ -145,7 +145,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 contR = tr.extract_contours(self.lineR,300)
 
                 hullL,hullR = None,None
-                hullL,hullR = contL,contR
+                hullL,hullR = contL ,contR
                 # if contL: hullL = cv2.convexHull(tr.sort_contour_area(contL)[0])
                 # if contR: hullR = cv2.convexHull(tr.sort_contour_area(contR)[0])
 
