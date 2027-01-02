@@ -74,7 +74,7 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         
         self.cv_bridge = CvBridge()
 
-        self.direction = 'both'
+        self.direction = 'left'
         self.line = 'stop'
         self.lineL,self.lineR = None,None
         
