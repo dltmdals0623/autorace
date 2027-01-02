@@ -103,8 +103,10 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
             self.info_publisher.publish(String(data="intersection:scanning"))
 
             src = self.cv_bridge.compressed_imgmsg_to_cv2(img, "bgr8")
+            cam_h, cam_w = src.shape[:2]
 
             gray = cv2.cvtColor(src, cv2.COLOR_BGR2GRAY)
+            gray[:, :int(cam_w//4)] = 0
 
             cv2.imshow("left_sign", self.L_template)
             w, h = self.L_template.shape[::-1]
