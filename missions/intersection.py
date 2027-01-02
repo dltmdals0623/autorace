@@ -33,7 +33,7 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
         self.mission_state = 'none'
         self.L_template = load_template('intersection_left.jpg')
         self.R_template = load_template('intersection_right.jpg')
-        self.S_template = load_template('intersection_stop.jpg')
+        # self.S_template = load_template('intersection_stop.jpg')
 
     def on_configure(self, state: State):   #노드 세팅단계 전환
         self.get_logger().info('Configuring...')
@@ -120,6 +120,10 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 self.direction_publisher.publish(msg)
                 self.get_logger().info("left check!")
                 self.info_publisher.publish(String(data="intersection:left"))
+                msg.data = 'interSection'
+                self.mission_state_publisher.publish(msg)
+                cv2.destroyAllWindows()
+                self.activate = False
                 return
             
             cv2.imshow("right_sign", self.R_template)
@@ -135,25 +139,29 @@ class Intersection(LifecycleNode):  #라이프사이클 노드 정의
                 self.direction_publisher.publish(msg)
                 self.get_logger().info("right check!")
                 self.info_publisher.publish(String(data="intersection:right"))
-                return
-
-            cv2.imshow("right_sign", self.S_template)
-            w, h = self.S_template.shape[::-1]
-            box_loc = self.match_template(gray, self.S_template)
-            
-            for box in zip(*box_loc[::-1]):
-                sx, sy = box
-                ex, ey = sx+ w, sy + h
-                cv2.rectangle(src, (sx, sy), (ex, ey), (0, 0, 255), 1)
-                msg = String()
-                msg.data = 'both'
-                self.direction_publisher.publish(msg)
-                self.get_logger().info("intersection end!")
                 msg.data = 'interSection'
                 self.mission_state_publisher.publish(msg)
-                self.activate = False
                 cv2.destroyAllWindows()
+                self.activate = False
                 return
+
+            # cv2.imshow("stop_sign", self.S_template)
+            # w, h = self.S_template.shape[::-1]
+            # box_loc = self.match_template(gray, self.S_template)
+            
+            # for box in zip(*box_loc[::-1]):
+            #     sx, sy = box
+            #     ex, ey = sx+ w, sy + h
+            #     cv2.rectangle(src, (sx, sy), (ex, ey), (0, 0, 255), 1)
+            #     msg = String()
+            #     msg.data = 'both'
+            #     self.direction_publisher.publish(msg)
+            #     self.get_logger().info("intersection end!")
+            #     msg.data = 'interSection'
+            #     self.mission_state_publisher.publish(msg)
+            #     self.activate = False
+            #     cv2.destroyAllWindows()
+            #     return
         
             try:
                 self.traffic_img = src[self.traffic_sign[0][1]:self.traffic_sign[1][1], self.traffic_sign[0][0]:self.traffic_sign[1][0]].copy()
