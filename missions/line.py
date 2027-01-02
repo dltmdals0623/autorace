@@ -163,9 +163,9 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
                 if self.direction == 'left':
                     use_L, use_R = True, False
                 elif self.direction == 'right':
-                    use_L, use_R = False if hullR is None else True, True 
+                    use_L, use_R = hullR is None, True 
                 else:
-                    use_L, use_R = True, False if hullL is None else True
+                    use_L, use_R = True, hullL is None
 
                 tgt_pt = None
                 if use_L and use_R and ptL is not None and ptR is not None:
