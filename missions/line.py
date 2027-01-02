@@ -23,10 +23,10 @@ W_MAX = np.array([  180, 50, 255])
 OFFSET_DIV = 350.0   # offset = (half_w - center) / OFFSET_DIV
 LIN_BASE   = 0.15    # lin = max(0.01, LIN_BASE - abs(offset) / LIN_DIV)
 LIN_DIV    = 10.0
-ANG_DIV    = 2.0     # ang = offset / ANG_DIV
+ANG_DIV    = 1.5     # ang = offset / ANG_DIV
 TB_WIN     = 'tuning'
 
-LIMIT_U = 0.95
+LIMIT_U = 0.92
 LIMIT_D = 1.00
 
 
