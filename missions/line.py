@@ -25,6 +25,7 @@ LIN_BASE   = 0.15    # lin = max(0.01, LIN_BASE - abs(offset) / LIN_DIV)
 LIN_DIV    = 10.0
 ANG_DIV    = 1.5     # ang = offset / ANG_DIV
 TB_WIN     = 'tuning'
+LOST_HOLD  = 0.5 
 
 LIMIT_U = 0.8
 LIMIT_D = 1.00
@@ -53,6 +54,8 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         self.mission_state = 'none'
         self.missions = {}
         self.lin, self.ang = 0.0, 0.0
+        self.last_seen = 0.0
+
 
 
         
@@ -273,17 +276,21 @@ class LineTracing(LifecycleNode):   #라이프사이클 노드 정의
         lin, ang = 0.0, 0.0
         try:
             if center != -1:
+                self.last_seen = time.monotonic()
                 half_w = (self.frame.shape[1] / 2) if self.frame is not None else 320.0
                 offset = (half_w - center) / max(self.p['offset_div'], 1.0)
                 offset = max(min(offset, 1.0), -1.0)
                 lin = max(0.01, self.p['lin_base'] - abs(offset) / max(self.p['lin_div'], 0.1))
                 ang = float(offset / max(self.p['ang_div'], 0.1))
+            elif time.monotonic() - self.last_seen < LOST_HOLD:
+                lin, ang = self.lin, self.ang
 
         except Exception as e:
             self.get_logger().error(str(e))
             lin, ang = 0.0, 0.0
         finally:
             self.drive(lin,ang)
+
 
     def drive(self,lin,ang):
         self.lin, self.ang = lin, ang
